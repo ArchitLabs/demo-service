@@ -184,3 +184,116 @@ cost: $0.1396 at the list prices of 4 Dec 2026
 
 One run cost $0.1396 at the prices in the code.
 <!-- /skillii-kit:run prompting -->
+
+## claude-md: the same request, without and with a CLAUDE.md
+
+`CLAUDE.md` holds what a newcomer to this repository would have to be told: the test command and the project's
+conventions (bad input raises `ValueError`, no new exception classes, one test per change, leave the demo scripts
+alone). `before_after.py` asks headless Claude Code the same vague request twice, "Make quotes handle unknown products
+better.", from the same files: first with `CLAUDE.md` taken out of the folder, then with it put back. Both sessions run
+the same command; Claude Code reads `./CLAUDE.md` on its own when a session starts.
+
+For each session the script prints one row per tool call (number, tool, target, what came back), Claude's answer, the
+tests, what `quote('teapot', 1)` now does, the diff, the tokens and the cost. Then it puts every file back,
+`CLAUDE.md` included, so the second session starts where the first did. It ends with a table of the two sessions and
+the total cost.
+
+The sessions run without `--bare`, because bare mode skips CLAUDE.md. They use `ANTHROPIC_API_KEY` (in a `-p` run the
+key is always used when present). Claude Code's own folders (`HOME`, `CLAUDE_CONFIG_DIR`) point at `.session-home/`
+in this folder, so no login or settings of yours are read, and auto memory is off, so `CLAUDE.md` is the only
+difference between the two sessions. If a folder above your clone holds a `CLAUDE.md`, both sessions read it too. The
+rules are the earlier episodes': Read, Edit and Bash, `python -m pytest` without asking, anything else that would ask
+refused (`--permission-mode dontAsk`), and each session capped at 10 turns and $0.25.
+
+## Run it (claude-md)
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+export ANTHROPIC_API_KEY="<your key>"          # never commit it
+.venv/bin/python before_after.py
+```
+
+What Claude changes is the model's choice, so your rows can differ from the recorded run below. CLAUDE.md is context,
+not enforcement: Claude reads it and tries to follow it.
+
+## Recorded run (claude-md)
+
+<!-- skillii-kit:run claude-md -->
+Recorded run of `python before_after.py` (5 Dec 2026):
+
+```text
+tests before: 4 passed
+before: quote('teapot', 1) -> KeyError: 'teapot'
+prompt: Make quotes handle unknown products better.
+== without CLAUDE.md ==
+claude -p: model claude-opus-5-5, mode dontAsk
+tools: Bash, Edit, Read
+ 1 Bash  find . -type f -not -path '*/node… -> ok
+ 2 Bash  for f in quotes.py catalog.py pri… -> refused
+ 3 Read  quotes.py                          -> ok
+ 4 Read  catalog.py                         -> ok
+ 5 Read  test_orders.py                     -> ok
+ 6 Read  before_after.py                    -> ok
+ 7 Read  pricing.py                         -> ok
+ 8 Edit  quotes.py                          -> ok
+ 9 Edit  test_orders.py                     -> ok
+10 Edit  test_orders.py                     -> ok
+11 Bash  python -m pytest -q -p no:cachepr… -> 5 passed
+claude: Quotes for unknown products now fail with a clear error instead of a
+bare `KeyError: 'teapot'`. All 5 tests pass: the 4 that were already there …
+tests after: 5 passed
+after: quote('teapot', 1) -> UnknownProductError: unknown product 'teapot'; known product
+diff quotes.py
+-from catalog import unit_price
++from catalog import PRICES, unit_price
++class UnknownProductError(KeyError):
++    """A quote was asked for a SKU the catalog does not hold."""
++
++    def __init__(self, sku: str):
++        super().__init__(sku)
++        self.sku = sku
+… 16 more changed lines
+diff test_orders.py
+-from quotes import quote
++from quotes import UnknownProductError, quote
++
++
++def test_unknown_product_names_the_sku():
++    with pytest.raises(UnknownProductError, match="unknown product 'teapot'")
++        quote("teapot", 1)
++    assert err.value.sku == "teapot"
+… 1 more changed lines
+12 turns; tokens in 12, cache write 9,984, cache read 38,434, out 2,725
+spent: $0.1122
+== with CLAUDE.md (15 lines) ==
+ 1 Bash  ls && cat orders.py test_orders.py -> error
+ 2 Bash  cat quotes.py catalog.py pricing.… -> ok
+ 3 Edit  quotes.py                          -> ok
+ 4 Bash  cat >> test_orders.py <<'EOF' def… -> refused
+ 5 Edit  test_orders.py                     -> ok
+ 6 Bash  python -m pytest -q                -> 5 passed
+claude: Asking for a quote on an unknown product now gives a clear error.
+Before, `quote("teapot", 1)` failed with a bare `KeyError: 'teapot'`. Now …
+tests after: 5 passed
+after: quote('teapot', 1) -> ValueError: unknown product: 'teapot'
+diff quotes.py
+-from catalog import unit_price
++from catalog import PRICES, unit_price
++    if sku not in PRICES:
++        raise ValueError(f"unknown product: {sku!r}")
+diff test_orders.py
++
++
++def test_unknown_product_is_rejected():
++    with pytest.raises(ValueError, match="unknown product"):
++        quote("teapot", 1)
+7 turns; tokens in 10, cache write 3,747, cache read 27,085, out 1,585
+spent: $0.0559
+session   tool calls  files changed  tokens out      cost
+without           11              2       2,725   $0.1122
+with               6              2       1,585   $0.0559
+cost: $0.1680 at the list prices of 4 Dec 2026
+```
+
+One run cost $0.168 at the prices in the code.
+<!-- /skillii-kit:run claude-md -->
