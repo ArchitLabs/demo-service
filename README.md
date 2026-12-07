@@ -326,3 +326,43 @@ Add a promo code, SAVE5, that takes $5 off an order.
 Read the plan before you answer. If it is not what you want, choose "No, keep planning" and say what to change; when
 it is, approve it and let Claude make the change. Then `git diff --stat` shows what it touched, and
 `git checkout -- . && git clean -fd` puts the folder back.
+
+## context: see what fills the session, then rewind, compact and clear it
+
+The code is the same as at `plan-mode`. This step is about the session around it: what fills Claude Code's context
+window, how to undo a change you decide against, and how to free space.
+
+## Run it (context)
+
+This one is an interactive session, on your own Claude Code login.
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest -q                 # 5 passed: the starting point
+claude
+```
+
+In Claude Code, run these in order, and look at the screen after each one:
+
+```text
+/context
+How does quote() work out an order's total? Answer in three lines.
+/context
+Add a 20% discount for orders of 50 items or more.
+! git diff --stat
+/rewind
+```
+
+In the rewind menu, pick the discount prompt and choose "Restore code and conversation". Then:
+
+```text
+! git status
+/context
+/compact keep how quote() works out the total
+/context
+/clear
+/context
+```
+
+`git status` after the rewind shows the working tree as it was before the discount. Your numbers in `/context` will
+differ from anyone else's: they depend on your Claude Code version, your model and what loads at startup.
