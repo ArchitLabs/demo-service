@@ -516,3 +516,33 @@ Then, in Claude Code:
 
 `git checkout -- . && git clean -fdx` puts the folder back (it also removes `.claude/settings.local.json`); remove
 `~/.claude/keybindings.json` when you are done, if you copied it.
+
+## troubleshoot: a skill and a hook that don't load
+
+Two files in `.claude/` look right and do nothing:
+
+- `.claude/skills/explain-diff.md` is a skill: a name, a description and the steps. Claude Code loads a skill from a
+  folder with a `SKILL.md` file in it, `.claude/skills/explain-diff/SKILL.md`, so a skill written as a single file in
+  `.claude/skills/` never loads.
+- `.claude/hooks.json` holds a hook that runs `python -m pytest -q` after Claude edits or writes a file. A project has
+  no separate hooks file: hooks go under the `"hooks"` key of a settings file, `.claude/settings.json` for everyone
+  who clones the project or `.claude/settings.local.json` for you alone.
+
+## Run it (troubleshoot)
+
+```bash
+claude
+```
+
+Then, in Claude Code:
+
+1. `/skills`: explain-diff is not in the list, although its file is in `.claude/skills/`. Press `Esc` to close it.
+2. `! mkdir .claude/skills/explain-diff && git mv .claude/skills/explain-diff.md .claude/skills/explain-diff/SKILL.md`,
+   then `/reload-skills`, then `/skills`: explain-diff is listed.
+3. `/hooks`: the hook is not listed.
+4. `! mv .claude/hooks.json .claude/settings.local.json`, then `/hooks`: the hook is listed. Claude Code picks up a
+   saved settings file in the running session, without a restart.
+5. `/mcp` shows your MCP servers and their status. `claude doctor`, run from your shell, checks the installation and
+   lists any settings it found invalid.
+
+`git reset --hard && git clean -fdx` puts the folder back (it also removes `.claude/settings.local.json`).
