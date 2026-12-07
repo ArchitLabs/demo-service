@@ -326,3 +326,38 @@ Add a promo code, SAVE5, that takes $5 off an order.
 Read the plan before you answer. If it is not what you want, choose "No, keep planning" and say what to change; when
 it is, approve it and let Claude make the change. Then `git diff --stat` shows what it touched, and
 `git checkout -- . && git clean -fd` puts the folder back.
+
+## give-a-check: give Claude a check it can run
+
+`order.py` is the app a customer runs: `python order.py mug 10` prints the receipt for ten mugs. `receipts.txt` holds
+the receipts the shop agreed on, one order per block: the command, then exactly what it prints. `check_receipts.py`
+runs the app for each order and compares what it prints with that receipt. It comes back pass or fail: `all 8 receipts
+match`, or how many differ, and for each the first line that does.
+
+Four of the orders use a promo code, SAVE5, that the app does not have yet, so today the check says `4 of 8 receipts
+differ`. The tests in `test_orders.py` still pass: they call the functions, not the app.
+
+## Run it (give-a-check)
+
+This one is an interactive session, on your own Claude Code login.
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest -q                 # 5 passed
+.venv/bin/python check_receipts.py            # 4 of 8 receipts differ: the starting point
+claude
+```
+
+Ask for the change, with the check as its definition of done:
+
+```text
+Add a promo code, SAVE5, that takes $5 off an order: python order.py mug 10 --promo SAVE5. Done means python check_receipts.py passes: run it after, keep going until it does, and show me its output.
+```
+
+When Claude says it is done, `/run show the receipt for 10 mugs with SAVE5` has it launch the app and show you the
+change working, and `/verify` has it run the app and judge the change against what it was meant to do. To see the
+difference a check makes, try the request without its last sentence on the commit before this tag
+(`git checkout give-a-check~1`), then run the check yourself when Claude says it is done:
+`git checkout give-a-check -- check_receipts.py receipts.txt && python check_receipts.py`.
+
+`git diff --stat` shows what Claude touched, and `git checkout -- . && git clean -fd` puts the folder back.

@@ -1,0 +1,38 @@
+# The receipts the shop agreed on: one order per block, the command, then exactly what it prints.
+# Checked by check_receipts.py.
+
+$ python order.py mug 4
+4 x mug @ $2.50
+total: $10.00
+
+$ python order.py mug 10
+10 x mug @ $2.50
+bulk discount: 10% off
+total: $22.50
+
+$ python order.py notebook 12
+12 x notebook @ $4.00
+bulk discount: 10% off
+total: $43.20
+
+$ python order.py mug 0
+error: quantity must be at least 1
+
+$ python order.py mug 10 --promo SAVE5
+10 x mug @ $2.50
+bulk discount: 10% off
+promo SAVE5: -$5.00
+total: $17.50
+
+$ python order.py notebook 3 --promo SAVE5
+3 x notebook @ $4.00
+promo SAVE5: -$5.00
+total: $7.00
+
+$ python order.py mug 1 --promo SAVE5
+1 x mug @ $2.50
+promo SAVE5: -$2.50
+total: $0.00
+
+$ python order.py mug 4 --promo SAVE50
+error: unknown promo code: SAVE50
