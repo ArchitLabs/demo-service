@@ -516,3 +516,38 @@ Then, in Claude Code:
 
 `git checkout -- . && git clean -fdx` puts the folder back (it also removes `.claude/settings.local.json`); remove
 `~/.claude/keybindings.json` when you are done, if you copied it.
+
+## ship: get a finished change reviewed and into a pull request
+
+`ship.patch` is a finished change, ready to ship: an order may have at most 100 items, and `quote()` refuses a bigger
+one with a `ValueError`. It comes with a test, and all six tests pass with it. It also has one bug that the tests miss:
+an order of exactly 100 items is refused. A review finds it before a pull request goes out.
+
+`/ship` (Claude Code v2.1.330 or later, the GitHub CLI signed in) commits and pushes your branch, opens the pull
+request, reviews the change with `/code-review`, then watches the pull request and works on its failing checks and
+comments until you merge it. `/steward` starts that watch on a pull request that is already open, with no review. On a
+public repository like this one, `/ship` doesn't commit for you: commit your work on a branch first.
+
+This repository's `.claude/settings.json` denies `Bash(git push *)`, so in this folder Claude can't push, and `/ship`
+leaves the push to you.
+
+## Run it (ship)
+
+```bash
+git switch -c order-limit
+git apply ship.patch
+claude
+```
+
+Then, in Claude Code:
+
+1. `! python -m pytest -q`: 6 passed.
+2. `/code-review`: the review runs in the background and its findings arrive in the conversation. Look for the order
+   of exactly 100 items.
+3. Ask Claude to fix what the review found and add a test for it; then `! python -m pytest -q` again.
+4. `! git commit -am "Limit an order to 100 items"`: on a public repository you commit yourself, on a branch.
+5. With `/ship` available, type `/ship` to push, open the pull request and start the watch, and `/ship stop` to end
+   the watch. `/code-review ultra` runs a deeper review in the cloud: it is billed after three free runs, so start it
+   only when you mean to.
+
+`git checkout -- . && git switch main && git branch -D order-limit` puts the folder back.
