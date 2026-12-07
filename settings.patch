@@ -1,0 +1,13 @@
+diff --git a/.claude/settings.json b/.claude/settings.json
+index 0b8258a..8d86224 100644
+--- a/.claude/settings.json
++++ b/.claude/settings.json
+@@ -1,4 +1,8 @@
+ {
++  "$schema": "https://json.schemastore.org/claude-code-settings.json",
++  "env": {
++    "PYTEST_ADDOPTS": "-q"
++  },
+   "permissions": {
+     "allow": [
+       "Bash(python -m pytest *)"

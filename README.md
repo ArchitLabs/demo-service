@@ -440,3 +440,43 @@ the write fails with "Operation not permitted" and Claude Code asks about exampl
 `! git apply sandbox.patch`, check `/sandbox` (its Config tab lists the new path and host) and ask for the same command
 again: the report is written and example.com answers. `git checkout -- . && git clean -fdx` puts the folder back
 (it also removes `.claude/settings.local.json`, so the sandbox is off again), and `rm -r /tmp/demo-service-reports`.
+
+## settings: scopes and precedence
+
+Claude Code reads its settings from several JSON files. Each file has a scope, the people and projects it applies to:
+
+- `~/.claude/settings.json`, **user**: yours, in every project on this machine;
+- `.claude/settings.json`, **shared project**: this project's, committed, so everyone who clones it gets it;
+- `.claude/settings.local.json`, **project local**: yours, in this project only. `.gitignore` lists it, so it stays
+  out of commits;
+- **managed** settings, which an organization deploys, apply above all of them.
+
+When two files set the same key, the more specific one wins. Highest first: managed, the command line
+(`--settings`), project local, shared project, user. Lists such as `permissions.allow` are combined across the files
+instead. An `env` block is an ordinary key: when two files set the same variable, the higher file's value applies.
+
+`settings.patch` sets up this project's shared file. It adds a `$schema` line, which gives editors autocomplete and
+checks for the file, and an `env` block with `PYTEST_ADDOPTS` set to `-q`, so `python -m pytest` prints its short
+summary for everyone who runs the tests through Claude Code.
+
+## Run it (settings)
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+source .venv/bin/activate
+claude
+```
+
+Before you start, add `"env": {"PYTEST_ADDOPTS": "-v"}` to your user settings (`~/.claude/settings.json`). Then, in
+Claude Code:
+
+1. `! python -m pytest`: one line per test, from your user settings.
+2. `! git apply settings.patch`, then `! python -m pytest` again: the short summary. The shared project file sets the
+   same variable, and it sits above your user file. Claude Code applies a changed `env` block to the running session
+   when the file is saved.
+3. `! echo '{"env": {"PYTEST_ADDOPTS": "-v"}}' > .claude/settings.local.json`, then `! python -m pytest`: one line per
+   test again, for you only. `! git status --short` lists the shared file, not the local one.
+4. `/status`: its Setting sources line lists every settings file that loaded.
+
+`git checkout -- . && git clean -fdx` puts the folder back (it also removes `.claude/settings.local.json`); remove
+`PYTEST_ADDOPTS` from your user settings when you are done.
