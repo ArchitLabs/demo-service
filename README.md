@@ -383,3 +383,30 @@ claude
 Then, in Claude Code: `/` to see the commands; `/powerup` for the lessons; `/simplify` to clean up the change and
 `! git diff` to see what it did; then `/usage`, `/stats` and `/config`. `git checkout -- . && git clean -fd` puts the
 folder back.
+
+## permissions: modes, auto mode and rules
+
+`.claude/settings.json` holds this project's permission rules, shared with everyone who clones it:
+
+- an **allow** rule, `Bash(python -m pytest *)`: Claude Code runs the tests without asking;
+- a **deny** rule, `Bash(git push *)`: Claude Code refuses any command that starts with `git push`, in every
+  permission mode, auto mode included.
+
+Rules are checked deny first, then ask, then allow. A rule matches the command as it is written, so it is not a
+security boundary around a program; for that, use the sandbox. Run `/permissions` in Claude Code to see each rule and
+the file it comes from.
+
+## Run it (permissions)
+
+This one is an interactive session, on your own Claude Code login.
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+git apply cart.patch                          # a change to commit
+claude --permission-mode default              # Manual mode: Claude Code asks before it acts
+```
+
+Then, in Claude Code: ask it to run the tests, commit the change and push it. The tests run without a question (the
+allow rule), the commit asks you first, and the push is refused (the deny rule). `/permissions` lists the rules;
+Shift+Tab cycles the modes. `git checkout -- . && git clean -fd` puts the folder back (and `git reset --hard
+permissions` drops the commit).
