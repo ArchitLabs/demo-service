@@ -1,0 +1,22 @@
+diff --git a/.claude/settings.json b/.claude/settings.json
+index 0b8258a..cb8d921 100644
+--- a/.claude/settings.json
++++ b/.claude/settings.json
+@@ -6,5 +6,17 @@
+     "deny": [
+       "Bash(git push *)"
+     ]
++  },
++  "sandbox": {
++    "filesystem": {
++      "allowWrite": [
++        "/tmp/demo-service-reports"
++      ]
++    },
++    "network": {
++      "allowedDomains": [
++        "example.com"
++      ]
++    }
+   }
+ }

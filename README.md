@@ -410,3 +410,33 @@ Then, in Claude Code: ask it to run the tests, commit the change and push it. Th
 allow rule), the commit asks you first, and the push is refused (the deny rule). `/permissions` lists the rules;
 Shift+Tab cycles the modes. `git checkout -- . && git clean -fd` puts the folder back (and `git reset --hard
 permissions` drops the commit).
+
+## sandbox: lock down files and network
+
+Claude Code's sandbox puts an operating-system boundary around the shell commands Claude runs: Seatbelt on macOS,
+bubblewrap on Linux and WSL2. It is off until you turn it on with `/sandbox`. Inside it, a command can write only to
+the project folder and a temporary folder, and it reaches the network only through a proxy that checks each host.
+
+`sandbox.patch` is the fix for what the sandbox breaks here. It adds a `sandbox` block to `.claude/settings.json`:
+
+- `filesystem.allowWrite`, `/tmp/demo-service-reports`: commands may write a test report there;
+- `network.allowedDomains`, `example.com`: commands may reach that one host.
+
+`.gitignore` lists `.claude/settings.local.json`, the file `/sandbox` saves your choice to.
+
+## Run it (sandbox)
+
+This one is an interactive session, on your own Claude Code login, on macOS, Linux or WSL2.
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+mkdir -p /tmp/demo-service-reports            # the folder the fix allows (on Linux it must exist)
+claude --permission-mode default              # Manual mode
+```
+
+Then, in Claude Code: `/sandbox`, and choose "Sandbox commands, with auto-allow". Ask Claude to run
+`python -m pytest -q > /tmp/demo-service-reports/report.txt; curl -sS -o /dev/null -w '%{http_code}\n' https://example.com`:
+the write fails with "Operation not permitted" and Claude Code asks about example.com (answer No). Then
+`! git apply sandbox.patch`, check `/sandbox` (its Config tab lists the new path and host) and ask for the same command
+again: the report is written and example.com answers. `git checkout -- . && git clean -fdx` puts the folder back
+(it also removes `.claude/settings.local.json`, so the sandbox is off again), and `rm -r /tmp/demo-service-reports`.
