@@ -1,6 +1,7 @@
 import pytest
 
 from quotes import quote
+from receipt import receipt
 
 
 def test_small_order_pays_full_price():
@@ -18,3 +19,7 @@ def test_large_order_gets_bulk_discount():
 def test_quantity_must_be_positive():
     with pytest.raises(ValueError):
         quote("mug", 0)
+
+
+def test_receipt_shows_the_bulk_discount_and_the_total():
+    assert receipt("mug", 10) == ["10 x mug @ $2.50", "bulk discount: 10% off", "total: $22.50"]

@@ -297,3 +297,32 @@ cost: $0.1680 at the list prices of 4 Dec 2026
 
 One run cost $0.168 at the prices in the code.
 <!-- /skillii-kit:run claude-md -->
+
+## plan-mode: see the plan, and change it, before Claude edits
+
+`receipt.py` prints what a customer sees for an order: the items, the bulk discount when it applies, and the total.
+So a change to how an order is priced now has three places to land: `pricing.py`, `quotes.py` and `receipt.py`, and
+the tests in `test_orders.py`. That is the kind of change worth planning before any file is touched.
+
+In plan mode Claude Code reads the code and writes a plan, and edits nothing until you approve it. At the approval
+prompt you can approve, or choose "No, keep planning" and tell Claude what to change.
+
+## Run it (plan-mode)
+
+This one is an interactive session, on your own Claude Code login.
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest -q                 # 5 passed: the starting point
+claude
+```
+
+In Claude Code, press `Shift+Tab` until the status bar shows `⏸ plan mode on`, then ask:
+
+```text
+Add a promo code, SAVE5, that takes $5 off an order.
+```
+
+Read the plan before you answer. If it is not what you want, choose "No, keep planning" and say what to change; when
+it is, approve it and let Claude make the change. Then `git diff --stat` shows what it touched, and
+`git checkout -- . && git clean -fd` puts the folder back.
