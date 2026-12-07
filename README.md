@@ -480,3 +480,39 @@ Claude Code:
 
 `git checkout -- . && git clean -fdx` puts the folder back (it also removes `.claude/settings.local.json`); remove
 `PYTEST_ADDOPTS` from your user settings when you are done.
+
+## customize: status line, theme and keys
+
+Three files make Claude Code's screen and keys your own.
+
+- `statusline.sh` is a status line: Claude Code runs it and shows what it prints in a row under the prompt. It
+  receives the session as JSON on stdin and prints the model, how much of the context window is used, the session's
+  estimated cost and the git branch. It needs `jq`. `sample-status.json` is a made-up session to try it on:
+  `./statusline.sh < sample-status.json`.
+- `keybindings.json` binds the chord `Ctrl+X` then `T` to `/theme`. Claude Code reads your shortcuts from
+  `~/.claude/keybindings.json` and picks up changes to it without a restart.
+- The theme and Vim editing are settings: `/theme` opens the theme picker, and `/config editorMode=vim` turns Vim
+  keys on in the prompt (`/config editorMode=normal` turns them off).
+
+## Run it (customize)
+
+```bash
+claude
+```
+
+Then, in Claude Code:
+
+1. `! ./statusline.sh < sample-status.json`: the line the script prints for the sample session.
+2. `! echo '{"statusLine": {"type": "command", "command": "./statusline.sh"}}' > .claude/settings.local.json`: the
+   status line appears under the prompt, for you, in this project. Send a prompt and watch the context and cost
+   move. To have it in every project, copy the script to `~/.claude/` and add the same `statusLine` block, with the
+   script's full path, to `~/.claude/settings.json`.
+3. `! cp keybindings.json ~/.claude/keybindings.json` (if you already have one, add the binding to it instead), then
+   press `Ctrl+X`, then `T`: the theme picker opens. Arrow keys preview a theme; `Esc` leaves yours as it was.
+4. `/config editorMode=vim`: `-- INSERT --` shows under the prompt; `Esc` switches to NORMAL mode and `i` back to
+   INSERT. `/config editorMode=normal` turns it off.
+5. `/focus` shows only your last prompt, a summary of the tool calls and the response. It needs the fullscreen
+   renderer: `/tui fullscreen` switches to it and `/tui default` back.
+
+`git checkout -- . && git clean -fdx` puts the folder back (it also removes `.claude/settings.local.json`); remove
+`~/.claude/keybindings.json` when you are done, if you copied it.
