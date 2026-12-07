@@ -1,0 +1,4 @@
+Invoice INV-1002
+10 x mug @ $2.50
+bulk discount: 10% off
+total: $22.50

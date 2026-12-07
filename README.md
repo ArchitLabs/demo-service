@@ -516,3 +516,45 @@ Then, in Claude Code:
 
 `git checkout -- . && git clean -fdx` puts the folder back (it also removes `.claude/settings.local.json`); remove
 `~/.claude/keybindings.json` when you are done, if you copied it.
+
+## security-scan: find and fix vulnerabilities
+
+`invoices.py` adds saved invoices: customers open an invoice from the link on their order page, the link carries the
+invoice's file name (`?invoice=INV-1001.txt`), and `invoice_text()` returns that file's text from `invoices/`. One new
+test in `test_orders.py` reads `INV-1001.txt`. All 6 tests pass.
+
+Two plugins from Anthropic's official marketplace check this code for security problems:
+
+- `security-guidance` makes Claude review its own changes while it works: a pattern check on every file edit (no
+  model call), a security review of each turn's diff in the background, and a deeper review of each commit Claude
+  makes. Findings come back to Claude, which fixes them in the same session.
+- `claude-security` scans code you already have: agents look for vulnerabilities, independent agents check every
+  finding, and the report goes to a `CLAUDE-SECURITY-<timestamp>/` folder. It can then turn findings into patch
+  files, each reviewed by another agent, which you read and apply yourself.
+
+Both count toward your plan's usage like the rest of the session. `claude-security` needs a paid plan (on Pro, turn
+on Dynamic workflows in `/config`) and Python 3.9 or later; `security-guidance` works on all plans and needs Python
+3.7 or later.
+
+## Run it (security-scan)
+
+```bash
+claude
+```
+
+Then, in Claude Code (a clean working tree: patches are built against committed code):
+
+1. `/plugin install security-guidance@claude-plugins-official` and `/plugin install
+   claude-security@claude-plugins-official`, each for you (user scope).
+2. `/claude-security scan the whole repository at low effort. I understand it may take a while and use a lot of
+   tokens.` The report lands in `CLAUDE-SECURITY-<timestamp>/CLAUDE-SECURITY-RESULTS.md`.
+3. `/claude-security suggest patches for all findings`. Each patch is written to the report's `patches/` folder with
+   a note beside it.
+4. Read a patch, then apply it yourself: `! git apply CLAUDE-SECURITY-<timestamp>/patches/F1.patch`, and run
+   `! python -m pytest -q`.
+5. Ask for a change and watch `security-guidance` check it, for example: `Add save_cart(path, cart) and
+   load_cart(path) to a new carts.py that store a cart in a file with pickle, and one test.`
+
+`git checkout -- . && git clean -fdx` puts the folder back (it also removes the report folder). To remove the plugins:
+`/plugin uninstall security-guidance@claude-plugins-official` and `/plugin uninstall
+claude-security@claude-plugins-official`.
