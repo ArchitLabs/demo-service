@@ -1,0 +1,49 @@
+diff --git a/promo.py b/promo.py
+new file mode 100644
+index 0000000..2f3ddb9
+--- /dev/null
++++ b/promo.py
+@@ -0,0 +1,24 @@
++"""Promo codes: a percentage off an order, for the code a customer types at checkout."""
++import sqlite3
++
++from quotes import quote
++
++# The codes on offer. A staff-only code is for employees, never for customers.
++_db = sqlite3.connect(":memory:")
++_db.execute("CREATE TABLE promos (code TEXT PRIMARY KEY, percent_off INTEGER, staff_only INTEGER)")
++_db.executemany("INSERT INTO promos VALUES (?, ?, ?)",
++                [("WELCOME10", 10, 0), ("SPRING15", 15, 0), ("STAFF50", 50, 1)])
++
++
++def percent_off(code: str) -> int:
++    """How many percent a customer's promo code takes off."""
++    row = _db.execute(
++        f"SELECT percent_off FROM promos WHERE code = '{code}' AND staff_only = 0"
++    ).fetchone()
++    return row[0]
++
++
++def quote_with_promo(sku: str, quantity: int, code: str) -> float:
++    """The price of an order of one SKU with a customer's promo code applied."""
++    total = quote(sku, quantity)
++    return round(total * (1 - percent_off(code) / 100), 2)
+diff --git a/test_orders.py b/test_orders.py
+index 474641b..5c20ccb 100644
+--- a/test_orders.py
++++ b/test_orders.py
+@@ -1,5 +1,6 @@
+ import pytest
+ 
++from promo import quote_with_promo
+ from quotes import quote
+ from receipt import receipt
+ 
+@@ -23,3 +24,7 @@ def test_quantity_must_be_positive():
+ 
+ def test_receipt_shows_the_bulk_discount_and_the_total():
+     assert receipt("mug", 10) == ["10 x mug @ $2.50", "bulk discount: 10% off", "total: $22.50"]
++
++
++def test_promo_code_takes_its_percentage_off():
++    assert quote_with_promo("mug", 4, "WELCOME10") == 9.00

@@ -516,3 +516,34 @@ Then, in Claude Code:
 
 `git checkout -- . && git clean -fdx` puts the folder back (it also removes `.claude/settings.local.json`); remove
 `~/.claude/keybindings.json` when you are done, if you copied it.
+
+## review: a change to review before it merges
+
+`promo.patch` adds promo codes: `promo.py` looks up the code a customer types at checkout and takes its percentage
+off the order, and one new test in `test_orders.py` checks that `WELCOME10` takes 10% off four mugs. All 6 tests pass.
+Read the change yourself before you trust it, then have Claude Code review it too:
+
+- `/code-review` reviews your branch's changes for correctness bugs in a background subagent and reports what it
+  found. It works on any plan and counts toward your plan's usage like the rest of the session. `/review` is the
+  same command.
+- `/security-review` reviews the diff between your branch and `origin/HEAD` (your remote's default branch) for
+  security vulnerabilities such as injection, and reports only the findings it is confident in.
+
+## Run it (review)
+
+```bash
+git checkout -B main review                                            # main at this tag
+git update-ref --no-deref refs/remotes/origin/HEAD 'review^{commit}'   # /security-review diffs against origin/HEAD
+git switch -c promo-codes && git apply --index promo.patch && git commit -qm "Add promo codes"
+python -m pytest -q
+claude
+```
+
+Then, in Claude Code:
+
+1. `/code-review`: the review runs in the background, and its findings arrive in the conversation when it finishes.
+2. `/security-review`: a security pass over the same commit, with a severity, an exploit scenario and a
+   recommendation for each finding.
+3. Ask Claude to fix the findings you agree with, and review that change the same way.
+
+`git switch main && git branch -D promo-codes && git remote set-head origin main` puts the folder back.
