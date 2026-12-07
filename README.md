@@ -357,3 +357,29 @@ Then, in Claude Code: the first prompt above, `/rename bulk-at-five`, `/exit`; `
 prompt; `/btw` for a side question; `/branch try-15-percent` to try another idea without losing this one; `/resume` to
 go back; `/recap` and `/export`. `claude --resume` from the shell opens the session picker, and
 `git checkout -- . && git clean -fd` puts the folder back.
+
+## commands: the slash commands worth knowing
+
+Type `/` in Claude Code and a menu lists the commands you can run; type a few letters after it to filter the list.
+Two kinds are mixed in that menu. Built-in commands run fixed logic in Claude Code itself: `/usage`, `/stats`,
+`/config` and `/powerup` are four of them. Bundled skills are a prompt handed to Claude, so they count against your
+plan like any other request: `/simplify`, `/insights`, `/batch` and `/fewer-permission-prompts` are four of those.
+
+`cart.patch` is a change to try `/simplify` on. It adds `cart_quote()` to `quotes.py`, the price of a cart of several
+SKUs, and one test for it. It works and the tests pass, but it repeats what `quote()` and the bulk discount in
+`pricing.py` already do.
+
+## Run it (commands)
+
+This one is an interactive session, on your own Claude Code login.
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+git apply cart.patch
+.venv/bin/python -m pytest -q                 # 6 passed: the change works
+claude
+```
+
+Then, in Claude Code: `/` to see the commands; `/powerup` for the lessons; `/simplify` to clean up the change and
+`! git diff` to see what it did; then `/usage`, `/stats` and `/config`. `git checkout -- . && git clean -fd` puts the
+folder back.

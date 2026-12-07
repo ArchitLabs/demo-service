@@ -1,0 +1,41 @@
+diff --git a/quotes.py b/quotes.py
+index 72e87b6..eed1847 100644
+--- a/quotes.py
++++ b/quotes.py
+@@ -8,3 +8,16 @@ def quote(sku: str, quantity: int) -> float:
+     if quantity < 1:
+         raise ValueError("quantity must be at least 1")
+     return order_total(unit_price(sku), quantity)
++
++
++def cart_quote(items: dict[str, int]) -> float:
++    """The price of a cart of several SKUs, each with its quantity."""
++    total = 0.0
++    for sku, quantity in items.items():
++        if quantity < 1:
++            raise ValueError("quantity must be at least 1")
++        line_total = unit_price(sku) * quantity
++        if quantity >= 10:
++            line_total = line_total * 0.9
++        total = total + round(line_total, 2)
++    return round(total, 2)
+diff --git a/test_orders.py b/test_orders.py
+index 474641b..40be7fb 100644
+--- a/test_orders.py
++++ b/test_orders.py
+@@ -1,6 +1,6 @@
+ import pytest
+ 
+-from quotes import quote
++from quotes import cart_quote, quote
+ from receipt import receipt
+ 
+ 
+@@ -23,3 +23,7 @@ def test_quantity_must_be_positive():
+ 
+ def test_receipt_shows_the_bulk_discount_and_the_total():
+     assert receipt("mug", 10) == ["10 x mug @ $2.50", "bulk discount: 10% off", "total: $22.50"]
++
++
++def test_cart_quote_adds_up_each_sku():
++    assert cart_quote({"mug": 4, "notebook": 12}) == 53.20
