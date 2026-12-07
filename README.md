@@ -326,3 +326,34 @@ Add a promo code, SAVE5, that takes $5 off an order.
 Read the plan before you answer. If it is not what you want, choose "No, keep planning" and say what to change; when
 it is, approve it and let Claude make the change. Then `git diff --stat` shows what it touched, and
 `git checkout -- . && git clean -fd` puts the folder back.
+
+## sessions: get a conversation back, name it, branch it
+
+A Claude Code session is a saved conversation tied to this folder, so work can stop and start again. Here is a change
+done in two sittings. First ask, and change nothing:
+
+```text
+If the bulk discount started at 5 items instead of 10, what would change? Don't edit anything yet.
+```
+
+Name the session with `/rename bulk-at-five`, then `/exit`. Later, in the same folder, `claude --continue` brings the
+whole conversation back, so the next prompt can be as short as:
+
+```text
+Go ahead and make that change.
+```
+
+## Run it (sessions)
+
+This one is an interactive session, on your own Claude Code login.
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest -q                 # 5 passed: the starting point
+claude
+```
+
+Then, in Claude Code: the first prompt above, `/rename bulk-at-five`, `/exit`; `claude --continue` and the second
+prompt; `/btw` for a side question; `/branch try-15-percent` to try another idea without losing this one; `/resume` to
+go back; `/recap` and `/export`. `claude --resume` from the shell opens the session picker, and
+`git checkout -- . && git clean -fd` puts the folder back.
