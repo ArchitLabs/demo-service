@@ -547,3 +547,32 @@ Then, in Claude Code:
 3. Ask Claude to fix the findings you agree with, and review that change the same way.
 
 `git switch main && git branch -D promo-codes && git remote set-head origin main` puts the folder back.
+
+## skills: the team's way, on demand
+
+Two of the team's ways of working live in `.claude/`, not in CLAUDE.md:
+
+- `.claude/skills/add-sku/` is a skill: `SKILL.md` says how to add a product to the catalog, and `sku-rules.md`
+  holds the naming and price rules it reads first. Claude Code lists only the skill's name and description at the
+  start of a session; Claude loads the rest when a request needs it, so asking for a new product is enough.
+- `.claude/commands/price-check.md` is a custom command, the older format of a skill, which still works:
+  `/price-check <sku> <quantity>` fills `$0` and `$1` with what you typed. `disable-model-invocation: true` means
+  only you run it, and `allowed-tools` lets it run its one `python -c` line without asking. To give it supporting
+  files, move it to `.claude/skills/price-check/SKILL.md`; you still type `/price-check`.
+
+## Run it (skills)
+
+```bash
+git checkout -B main skills
+claude
+```
+
+Then, in Claude Code:
+
+1. `/skills`: add-sku and price-check are listed. `Esc` closes the list.
+2. Ask for a product, without naming the skill: `We're starting to sell phone cases at 8 dollars each. Add them to
+   the catalog.` Claude loads add-sku, reads sku-rules.md, adds `phone-case`, adds its test and runs the tests.
+3. `/price-check phone-case 12`: the receipt, and whether the bulk discount applied.
+4. `/context`: the Skills row is the size of the skills' names and descriptions, not their bodies.
+
+`git checkout -- . && git clean -fdx` puts the folder back.
