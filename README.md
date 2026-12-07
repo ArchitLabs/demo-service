@@ -547,3 +547,38 @@ Then, in Claude Code:
 3. Ask Claude to fix the findings you agree with, and review that change the same way.
 
 `git switch main && git branch -D promo-codes && git remote set-head origin main` puts the folder back.
+
+## github-actions: @claude on issues and pull requests
+
+Two workflows in `.github/workflows/` run Claude Code on GitHub's own runners with
+[claude-code-action](https://github.com/anthropics/claude-code-action) `@v1`:
+
+- `claude.yml` answers `@claude`: in a new issue, an issue or pull request comment, or a pull request review. On an
+  issue, Claude works on a new branch (`claude/issue-<number>-…`), pushes its commits there and replies on the issue
+  with a link to open the pull request. It does not open the pull request itself: you do.
+- `claude-code-review.yml` reviews every pull request opened from a branch of this repository and posts the review
+  on it: an inline comment on each issue it finds, or one summary comment when it finds none. It skips drafts.
+
+Both authenticate with a Claude subscription (Pro, Max, Ultra, Team or Enterprise), through the repository secret
+`CLAUDE_CODE_OAUTH_TOKEN`, so runs use the subscription instead of API billing. Only people with write access to the
+repository can trigger them. Each run also uses GitHub Actions minutes (free on public repositories with GitHub's
+standard runners). CLAUDE.md is read on every run, so its conventions apply on GitHub as they do on your machine.
+
+## Run it (github-actions)
+
+In your own copy of this repository (you need admin access to it):
+
+1. Install the Claude GitHub App on that repository only: <https://github.com/apps/claude>.
+2. In your own terminal, run `claude setup-token`. It opens your browser, and after you approve it prints a
+   one-year token once and saves it nowhere. Add it as the repository secret `CLAUDE_CODE_OAUTH_TOKEN`
+   (Settings > Secrets and variables > Actions), then clear your terminal. Never commit the token.
+3. Put both workflow files on your default branch (`main`): GitHub runs issue and comment workflows from there.
+4. Open an issue that mentions `@claude` with a small, specific request, for example:
+   "@claude quote() raises KeyError for an unknown SKU. Make it raise ValueError, as CLAUDE.md says, add one test,
+   and run the tests."
+5. Watch the run under Actions, read Claude's reply on the issue, open the pull request from its link, and read the
+   review the second workflow posts on it. Review the change yourself before you merge anything.
+
+`/install-github-app`, run inside Claude Code in a checkout of your repository, does steps 1 to 3 for you (it opens a
+pull request with the workflow files for you to merge). To remove everything: delete the two workflow files, delete
+the secret, and uninstall the app if no other Claude feature uses it.
