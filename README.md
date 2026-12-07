@@ -516,3 +516,39 @@ Then, in Claude Code:
 
 `git checkout -- . && git clean -fdx` puts the folder back (it also removes `.claude/settings.local.json`); remove
 `~/.claude/keybindings.json` when you are done, if you copied it.
+
+## subagents: research in a subagent, and a read-only checker
+
+A subagent is a helper Claude Code starts for a side task. It works in its own context window and sends back a
+summary, so the files it reads and the searches it runs stay out of your conversation. Its work counts toward your
+plan's usage like the rest of the session.
+
+- Claude Code comes with built-in subagents: **Explore** searches and reads code and cannot edit it;
+  **general-purpose** can explore and change things.
+- `.claude/agents/convention-checker.md` is a custom subagent for this project. Its front matter gives its name, the
+  description Claude reads to decide when to use it, the tools it may use and its model; the text below the front
+  matter is its instructions. `tools: Read, Grep, Glob` means it can read and search, and has no tool that edits a
+  file or runs a command. `model: haiku` runs it on a smaller, cheaper model. Commit the folder and everyone who
+  clones the project gets the same subagent.
+- `/subtask <task>` starts a fork: a subagent that begins with your whole conversation instead of an empty context.
+  It runs in the background while you keep working, and its result comes back into the conversation. It needs at
+  least one earlier turn in the conversation.
+
+`/agents` no longer opens a wizard: ask Claude to create or change a subagent, or edit the files in `.claude/agents/`
+(this project) or `~/.claude/agents/` (all your projects) yourself.
+
+## Run it (subagents)
+
+```bash
+claude
+```
+
+Then, in Claude Code:
+
+1. `Use the Explore subagent to find every place this service checks its input. Answer in five lines or fewer.`
+   Explore searches the code in its own context, and its summary comes back. `/context` shows how much of your
+   conversation that took.
+2. `Use the convention-checker agent to check quotes.py, receipt.py and catalog.py against CLAUDE.md.`
+3. `/subtask draft one pytest test for the first breach the checker reported; show it here and write no file`
+
+`git checkout -- . && git clean -fdx` puts the folder back.
