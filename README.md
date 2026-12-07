@@ -348,7 +348,7 @@ In Claude Code, run these in order, and look at the screen after each one:
 /context
 How does quote() work out an order's total? Answer in three lines.
 /context
-Add a 20% discount for orders of 50 items or more.
+Add a 20% discount for orders of 50 items or more. Use your Edit tool, not shell commands.
 ! git diff --stat
 /rewind
 ```
