@@ -7,4 +7,8 @@ def quote(sku: str, quantity: int) -> float:
     """The price of `quantity` items of one SKU, discount included."""
     if quantity < 1:
         raise ValueError("quantity must be at least 1")
-    return order_total(unit_price(sku), quantity)
+    try:
+        price = unit_price(sku)
+    except KeyError:
+        raise ValueError(f"unknown SKU: {sku}") from None
+    return order_total(price, quantity)

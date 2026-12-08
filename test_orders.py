@@ -18,3 +18,8 @@ def test_large_order_gets_bulk_discount():
 def test_quantity_must_be_positive():
     with pytest.raises(ValueError):
         quote("mug", 0)
+
+
+def test_unknown_sku_raises_value_error():
+    with pytest.raises(ValueError, match="unknown SKU"):
+        quote("no-such-sku", 1)
