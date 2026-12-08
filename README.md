@@ -772,3 +772,36 @@ claude -p "In one sentence, what does coupons.py do?"
    `1`.
 
 `git checkout -- . && git clean -fdx` puts the folder back.
+
+## scheduled: run checks on a schedule
+
+`/loop` re-runs a prompt on an interval inside an open Claude Code session. A cloud scheduled task, made with
+`/schedule`, runs on Anthropic's cloud on a schedule, so it keeps running with the laptop closed.
+
+- `deploy.py` is a stand-in deploy that deploys nothing: `python deploy.py start` runs three steps in the
+  background, about 40 seconds each, and writes where it is to `deploy_status.txt`. It gives a loop something real
+  to poll.
+- `/loop 1m <prompt>` schedules the prompt every minute, runs it once straight away, and prints the job's ID. It
+  only fires while the session is open and idle, between your turns.
+- Ask Claude to list or cancel the session's scheduled tasks. `Esc` does not stop a fixed-interval loop.
+- `/schedule <description>` creates a cloud scheduled task on your claude.ai account. Its runs clone the repository
+  fresh, so they can't see your local files. Delete a cloud task at claude.ai/code/routines: the CLI can't delete
+  one.
+
+## Run it (scheduled)
+
+```bash
+python deploy.py start
+claude
+```
+
+1. `/loop 1m read deploy_status.txt and tell me in one line whether the deploy has finished`
+2. Watch it fire about once a minute, until the deploy has finished.
+3. `what scheduled tasks do I have in this session?`, then `cancel the deploy check loop`.
+4. Optional, on your own account: `/schedule every Monday at 9:07am in <your repository>: run python -m pytest -q
+   and report how many tests passed, in one line. Change no files. Create it turned off.` Then `/schedule list`.
+   Delete it at claude.ai/code/routines when you're done.
+5. `/exit`.
+
+`python deploy.py stop` stops a deploy that's still running. `git checkout -- . && git clean -fdx` puts the folder
+back.
