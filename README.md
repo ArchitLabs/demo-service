@@ -627,3 +627,38 @@ Every background session keeps running until you stop it: `Ctrl+X` on a row stop
 seconds deletes it and its worktree. From the shell, `claude agents --json --all` lists them, `claude stop <id>` and
 `claude rm <id>` stop and remove one, and `claude daemon stop --any` stops the background service and every session
 it runs. Then `git worktree list`, and `git worktree remove --force <path>` for any worktree left.
+
+## agent-teams: a lead and its teammates
+
+An agent team is several Claude Code sessions working together: one session, the lead, splits the work, starts the
+teammates and collects their results; the teammates share a task list, each works in its own context, and they message
+each other directly. Agent teams are experimental and off by default.
+
+- `.claude/settings.json` turns them on for this project: `"env": {"CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"}`.
+- Teammates all work in the same checkout, with no worktree of their own, so the work is split by file: each teammate
+  owns the files it edits. `test_catalog.py` and `test_quotes.py` give the catalog and quote() a test file each, and
+  `CLAUDE.md` says a change's test goes in its module's test file, so two teammates never edit the same file.
+- The teammates run inside the lead's terminal. `↓` selects one in the panel under the input box, `Enter` shows its
+  session (type there to message it), and `Enter` on the lead's row goes back. `Ctrl+T` shows the shared task list.
+- Every teammate is a separate Claude instance with its own context, so a team uses several times the tokens of one
+  session. `/usage` shows the session's tokens by model. Keep tasks small, use few teammates, and shut them down when
+  they are done.
+
+## Run it (agent teams)
+
+```bash
+claude
+```
+
+1. `Create an agent team of three teammates on Sonnet. pen adds a pen at $1.75 to the catalog and owns catalog.py and
+   test_catalog.py. cap makes quote() reject more than 100 items with ValueError and owns quotes.py and
+   test_quotes.py. check waits for both, runs the tests and messages each of them what it found. Nobody edits a file
+   it does not own.`
+2. While they work: `Ctrl+T` shows the task list (`Ctrl+T` again hides it); `↓` to a teammate and `Enter` shows its
+   session; `Enter` on the lead's row goes back.
+3. When the lead reports, `/usage` shows the tokens the session used, by model (`Esc` closes it).
+4. `Ask all three teammates to shut down.` Then `/exit`.
+5. `git diff --stat` shows the four files the teammates changed, one owner each; `python -m pytest -q` runs the tests.
+
+Claude Code removes the team's config when the lead's session exits; the task list stays under
+`~/.claude/tasks/`. `git checkout -- . && git clean -fdx` puts the folder back.
