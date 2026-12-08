@@ -552,3 +552,40 @@ Then, in Claude Code:
 3. `/subtask draft one pytest test for the first breach the checker reported; show it here and write no file`
 
 `git checkout -- . && git clean -fdx` puts the folder back.
+
+## worktrees: parallel sessions that don't collide
+
+A git worktree is a second working folder of the same repository, with its own files and its own branch. Give each
+Claude Code session or subagent its own worktree and they can change the same files at the same time without
+overwriting each other; your own checkout stays as it was.
+
+- `claude --worktree <name>` (or `-w <name>`) creates `.claude/worktrees/<name>/` on a new branch `worktree-<name>`
+  and starts Claude Code in it. Run it again with another name in a second terminal for a second, separate session.
+- A new worktree holds only the files git tracks. `.worktreeinclude` (`.gitignore` syntax) lists the gitignored
+  files Claude Code copies into every worktree it creates: here `.env`, made from `env.example`.
+- `.claude/settings.json` sets `"worktree": {"baseRef": "head"}`, so a new worktree starts from the commit you have
+  checked out (this tag) instead of the remote's default branch.
+- `.gitignore` lists `.claude/worktrees/`, so the worktrees never show up as untracked files in your checkout.
+- `.claude/agents/feature-builder.md` is a subagent with `isolation: worktree`: every time Claude starts it, it works
+  in a worktree of its own. A subagent worktree with no changes is removed when the subagent finishes; one with
+  changes stays until Claude Code's periodic sweep or `git worktree remove`.
+- When you exit a `--worktree` session that has changes, Claude Code asks whether to keep or remove the worktree.
+  Removing it deletes the folder, its branch and the changes in them.
+
+## Run it (worktrees)
+
+```bash
+cp env.example .env
+claude --worktree unknown-sku
+```
+
+1. In that session: `Make an unknown SKU raise ValueError instead of KeyError, add one test, and run the tests.`
+   Then `/exit` and choose **Keep worktree**. `cat .claude/worktrees/unknown-sku/.env` shows the copied file;
+   `git status` shows your own checkout untouched.
+2. `claude`, then: `Use two feature-builder agents at the same time. One makes quote() reject more than 100 items.
+   The other adds a pen at $1.75 to the catalog.` Each agent works in its own worktree.
+3. `/exit`, then `git worktree list`: your checkout and one worktree per change.
+
+`git worktree list` shows them all; `git worktree remove --force <path>` and `git branch -D <branch>` remove one
+(`git worktree unlock <path>` first if git says it is locked). Then `git checkout -- . && git clean -fdx` puts the
+folder back.

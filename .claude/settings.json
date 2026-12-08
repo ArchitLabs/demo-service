@@ -6,5 +6,8 @@
     "deny": [
       "Bash(git push *)"
     ]
+  },
+  "worktree": {
+    "baseRef": "head"
   }
 }
