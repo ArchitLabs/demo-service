@@ -699,3 +699,38 @@ claude
    script: its `meta` block and its `agent()` calls.
 
 `git checkout -- . && git clean -fdx` puts the folder back.
+
+## goal: keep working until the tests pass
+
+`/goal` sets a completion condition for the session. After every turn a separate, small model reads the conversation
+and checks the condition: not yet met, and Claude starts another turn on its own; met, and the goal clears itself. You
+type the condition once instead of a prompt per step.
+
+- `coupons.py` has three planted bugs, and three of the five tests in `test_coupons.py` fail: `SAVE10` on $50.00
+  returns the discount instead of the new total, an order of exactly $20.00 gets no coupon though the comment says
+  $20.00 or more does, and an unknown code raises `KeyError` instead of `ValueError`.
+- The condition below asks for one fix per turn, so each check shows: `Goal not yet met… continuing` after a turn
+  that leaves a test failing, `Goal achieved` (with the time, the turns and the tokens) when the tests pass.
+- The checker reads only the conversation: it runs nothing itself, so the condition names the command whose output
+  proves it, `python -m pytest -q`. A turn limit in the condition (`or stop after 5 turns`) bounds the loop; the goal
+  also clears if the checker judges it impossible, or after an error you have to fix. `/goal clear` stops it early.
+- `.claude/settings.json` already allows `python -m pytest` and edits, so the turns run without asking. A goal does
+  not change your permission mode: anything not allowed still asks.
+- Each check is a model call billed on top of the turns; `/usage` shows it as its own model's row.
+
+## Run it (goal)
+
+```bash
+python -m pytest -q
+claude
+```
+
+1. `python -m pytest -q` shows `3 failed, 13 passed`.
+2. In Claude Code: `/goal python -m pytest -q passes with no failures, and test_coupons.py is unchanged. Fix one
+   failing test per turn: make one fix, run python -m pytest -q, then end your turn. Or stop after 5 turns.`
+3. Watch the turns: a check after each one, until `Goal achieved`.
+4. `/goal` shows the achieved goal: its condition, time, turns and tokens (`Esc` closes it). `/goal clear` prints
+   `No goal set`: it cleared itself. `/usage` shows the tokens by model. Then `/exit`.
+5. `git diff --stat` shows `coupons.py` changed and the tests untouched; `python -m pytest -q` passes.
+
+`git checkout -- . && git clean -fdx` puts the folder back.
