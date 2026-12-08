@@ -14,5 +14,5 @@ A tiny order-pricing service in Python, the running example of a playlist.
   test_coupons.py for coupons.py, test_orders.py for anything else.
 - Never change the expected values in an existing test.
 - prices.py, soak.py and the episode scripts (first_session.py, compare_prompts.py,
-  before_after.py) run the playlist's demos, not the service: leave them alone.
+  before_after.py, review.py) run the playlist's demos, not the service: leave them alone.
 - Leave git to me: don't commit, push or open pull requests.

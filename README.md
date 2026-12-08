@@ -734,3 +734,41 @@ claude
 5. `git diff --stat` shows `coupons.py` changed and the tests untouched; `python -m pytest -q` passes.
 
 `git checkout -- . && git clean -fdx` puts the folder back.
+
+## headless: script it with claude -p
+
+`claude -p` runs Claude Code without its interactive screen: it takes the prompt, does the work, prints the answer
+and exits, with exit code 0 when the run succeeds. Nobody is there to answer a permission question, so a call that
+would ask is denied unless something allowed it first.
+
+- `coupons.py` is fixed now, and `python -m pytest -q` passes. `coupons.patch` adds a `FIVEOFF` code that takes $5.00
+  off, and one test for it. With the patch applied all 17 tests pass, but the flat discount skips the $20.00 minimum
+  and can make a small order's total negative.
+- `--output-format json` prints one JSON object: the answer in `result`, with `is_error`, `num_turns`,
+  `total_cost_usd` (an estimate), `session_id` and `permission_denials` beside it. `--output-format stream-json
+  --verbose` prints one JSON object per event while the run goes on.
+- `--allowedTools` lists what may run without asking, in permission-rule syntax:
+  `"Bash(git apply *),Bash(python -m pytest *)"`.
+- `git diff | claude -p "…"` pipes the change in, so Claude needs no permission to read it.
+- `review.py` does the same from Python: it pipes `git diff` into `claude -p` with `--output-format json` and
+  `--json-schema`, reads the verdict from `structured_output`, prints the bugs, and exits 1 when there are any.
+- `claude -p` uses the same sign-in as `claude`. `--bare` starts faster and skips hooks, skills and CLAUDE.md, but it
+  needs `ANTHROPIC_API_KEY`: it never reads a subscription sign-in.
+
+## Run it (headless)
+
+```bash
+claude -p "In one sentence, what does coupons.py do?"
+```
+
+1. `claude -p "Apply coupons.patch with git apply, then run python -m pytest -q. Change no file any other way."
+   --output-format json | jq '{is_error, num_turns, total_cost_usd, session_id, permission_denials, result}'`: the
+   JSON lists `git apply` under `permission_denials`, and `git status --short` shows nothing changed.
+2. The same request with `--allowedTools "Bash(git apply *),Bash(python -m pytest *)" --output-format stream-json
+   --verbose | jq -c '{type, subtype, run: .message.content[0].input.command}'`: one line per event, and `git status
+   --short` shows `coupons.py` and `test_coupons.py` changed.
+3. `git diff | claude -p "Review this diff for bugs. Answer in three short lines."`
+4. `python -m pytest -q` passes (17 tests). `python review.py` prints `FAIL` and the bugs it found; `echo $?` prints
+   `1`.
+
+`git checkout -- . && git clean -fdx` puts the folder back.

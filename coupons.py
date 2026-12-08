@@ -8,7 +8,9 @@ def apply_coupon(total: float, code: str) -> float:
     """The order's total after the coupon `code`, rounded to cents."""
     if total < 0:
         raise ValueError("total must not be negative")
+    if code not in COUPONS:
+        raise ValueError(f"unknown coupon code: {code}")
     rate = COUPONS[code]
-    if total > COUPON_MIN:
-        return round(total * rate, 2)
+    if total >= COUPON_MIN:
+        return round(total * (1 - rate), 2)
     return total

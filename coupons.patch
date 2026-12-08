@@ -1,0 +1,33 @@
+diff --git a/coupons.py b/coupons.py
+index 78e362e..8445320 100644
+--- a/coupons.py
++++ b/coupons.py
+@@ -1,6 +1,7 @@
+ """Coupons: what an order costs after a coupon code."""
+ 
+ COUPONS = {"SAVE10": 0.10, "SAVE25": 0.25}   # each code takes this share off the total
++FLAT_COUPONS = {"FIVEOFF": 5.00}              # each code takes this many dollars off
+ COUPON_MIN = 20.00                            # coupons apply to orders of $20.00 or more
+ 
+ 
+@@ -8,6 +9,8 @@ def apply_coupon(total: float, code: str) -> float:
+     """The order's total after the coupon `code`, rounded to cents."""
+     if total < 0:
+         raise ValueError("total must not be negative")
++    if code in FLAT_COUPONS:
++        return round(total - FLAT_COUPONS[code], 2)
+     if code not in COUPONS:
+         raise ValueError(f"unknown coupon code: {code}")
+     rate = COUPONS[code]
+diff --git a/test_coupons.py b/test_coupons.py
+index 68af53a..498a29c 100644
+--- a/test_coupons.py
++++ b/test_coupons.py
+@@ -23,3 +23,7 @@ def test_an_unknown_code_is_refused():
+ def test_a_negative_total_is_refused():
+     with pytest.raises(ValueError):
+         apply_coupon(-1.00, "SAVE10")
++
++
++def test_fiveoff_takes_five_dollars_off():
++    assert apply_coupon(30.00, "FIVEOFF") == 25.00
