@@ -21,5 +21,6 @@ def test_quantity_must_be_positive():
 
 
 def test_an_order_over_the_limit_is_refused():
+    quote("mug", 100)  # exactly at the limit is allowed
     with pytest.raises(ValueError):
         quote("mug", 101)
