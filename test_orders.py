@@ -18,3 +18,8 @@ def test_large_order_gets_bulk_discount():
 def test_quantity_must_be_positive():
     with pytest.raises(ValueError):
         quote("mug", 0)
+
+
+def test_an_order_over_the_limit_is_refused():
+    with pytest.raises(ValueError):
+        quote("mug", 101)
