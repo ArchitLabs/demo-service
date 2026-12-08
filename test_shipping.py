@@ -1,0 +1,16 @@
+import pytest
+
+from shipping import shipping
+
+
+def test_a_large_order_ships_free():
+    assert shipping(30.00) == 0.0
+
+
+def test_a_small_order_pays_the_flat_rate():
+    assert shipping(10.00) == 4.99
+
+
+def test_a_negative_total_is_refused():
+    with pytest.raises(ValueError):
+        shipping(-1.00)

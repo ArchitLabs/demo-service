@@ -662,3 +662,40 @@ claude
 
 Claude Code removes the team's config when the lead's session exits; the task list stays under
 `~/.claude/tasks/`. `git checkout -- . && git clean -fdx` puts the folder back.
+
+## workflows: many subagents, one script
+
+A dynamic workflow is a JavaScript script that Claude writes for your task and a runtime runs in the background: it
+starts the subagents, passes their results between them and hands Claude one answer at the end. The plan lives in the
+script, not in Claude's turns, so you can read it before it runs, save it and run it again.
+
+- `shipping.py` has one planted bug: its comment says orders of $25.00 or more ship free, but the code charges the flat
+  rate at exactly $25.00. `test_shipping.py` checks $30.00 and $10.00, so the tests pass and miss it.
+- Ask for a workflow in plain words (or include the word `ultracode`). Claude Code shows the plan's phases and asks
+  `Run a dynamic workflow?` before anything runs; `View raw script` shows the script itself.
+- `/workflows` shows the run: each phase with its agents (`Enter` opens a phase, then an agent; `Esc` goes back). When
+  the run is done, `s` saves its script to `.claude/workflows/`, and it becomes a command, `/<name>`, that anyone who
+  clones the repository can run again.
+- `/deep-research` is a workflow that ships with Claude Code; `/batch` is a skill that splits one large change across
+  worktree agents. Both show in the `/` menu.
+- `.claude/settings.json` allows `python -c`, so an agent that checks a finding by running one line of Python does not
+  stop the run to ask. Workflows count toward your plan's usage: keep the first run small. On Pro, turn them on from
+  the Dynamic workflows row in `/config`.
+
+## Run it (workflows)
+
+```bash
+claude
+```
+
+1. `Use a workflow to check shipping.py and receipt.py for bugs: one reviewer agent per file, then one verifier agent
+   that tries to disprove each finding by running Python. Three agents in all, on Sonnet at low effort. Report only
+   what the verifier confirms, and change no files.`
+2. At `Run a dynamic workflow?`, choose `View raw script` to read the script, then `Yes, run it`.
+3. `/workflows` shows the phases and their agents while it runs (`Esc` closes it). Claude reports when the run ends.
+4. `/workflows` again, `s`, `Enter`: the script is saved to `.claude/workflows/`. Type `/` and its name: it is a command
+   now, in the same menu as `/deep-research` and `/batch`. Then `/exit`.
+5. `git status --short` shows the new `.claude/workflows/` folder; `head -n 40 .claude/workflows/*.js` shows the
+   script: its `meta` block and its `agent()` calls.
+
+`git checkout -- . && git clean -fdx` puts the folder back.
