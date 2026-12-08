@@ -11,5 +11,6 @@ A tiny order-pricing service in Python, the running example of a playlist.
 - Change only the files the request needs, and add one test for it to
   test_orders.py.
 - Never change the expected values in an existing test.
-- prices.py and the episode scripts (first_session.py, compare_prompts.py,
+- prices.py, soak.py and the episode scripts (first_session.py, compare_prompts.py,
   before_after.py) run the playlist's demos, not the service: leave them alone.
+- Leave git to me: don't commit, push or open pull requests.

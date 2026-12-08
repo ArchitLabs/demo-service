@@ -589,3 +589,41 @@ claude --worktree unknown-sku
 `git worktree list` shows them all; `git worktree remove --force <path>` and `git branch -D <branch>` remove one
 (`git worktree unlock <path>` first if git says it is locked). Then `git checkout -- . && git clean -fdx` puts the
 folder back.
+
+## agent-view: background sessions you dispatch and watch
+
+Agent view (`claude agents`, a research preview) is one screen for every Claude Code session running in the
+background: which are working, which need you, which are done. Each background session is a full conversation that
+keeps going without a terminal; you open it when you want it.
+
+- `soak.py` is a long-running command: quote() for every SKU and quantity, for about a minute. Ask Claude to run it
+  in the background and the session stays free; `/tasks` shows what is still running.
+- `/background` (or `/bg`) moves the session you are in to the background and frees the terminal. Its background
+  command keeps running there.
+- In `claude agents`, every prompt you type starts a new background session. Before it edits a file, a dispatched
+  session moves into a worktree of its own under `.claude/worktrees/`, so two of them can change the same files.
+  `Space` peeks at a row, `Enter` opens it, `←` on an empty prompt goes back to the list, `Esc` leaves.
+- Your sessions can message each other: ask Claude to ask another session something, and the answer comes back as a
+  message. `/list-agents` shows which sessions it can reach.
+- `.claude/settings.json` allows edits, the tests, `python soak.py` and the two messaging tools, so a session nobody
+  is watching does not stop to ask. `CLAUDE.md` says to leave git to you, so the sessions do not commit.
+
+## Run it (agent view)
+
+```bash
+claude
+```
+
+1. `Run python soak.py in the background. While it runs, tell me in two lines what it checks.` Then `/tasks`
+   (`Esc` closes it) and `/background`.
+2. `claude agents`, then type two prompts, each followed by Enter: `Make quote() reject more than 100 items with
+   ValueError, add one test, and run the tests.` and `Add a pen at $1.75 to the catalog, add one test, and run the
+   tests.` Watch the rows move from Working to Completed; `Space` on a row shows its result.
+3. Open the soak session (`Enter` on its row), run `/list-agents`, then: `Ask the session that added the pen which
+   test it added, and tell me its answer.` `←` goes back to the list, `Esc` leaves.
+4. `git worktree list` shows one worktree per dispatched session; `git status` shows your checkout unchanged.
+
+Every background session keeps running until you stop it: `Ctrl+X` on a row stops it, and `Ctrl+X` again within two
+seconds deletes it and its worktree. From the shell, `claude agents --json --all` lists them, `claude stop <id>` and
+`claude rm <id>` stop and remove one, and `claude daemon stop --any` stops the background service and every session
+it runs. Then `git worktree list`, and `git worktree remove --force <path>` for any worktree left.
