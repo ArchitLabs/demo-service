@@ -297,3 +297,49 @@ cost: $0.1680 at the list prices of 4 Dec 2026
 
 One run cost $0.168 at the prices in the code.
 <!-- /skillii-kit:run claude-md -->
+
+## plugins: install, use and trust them
+
+A plugin bundles skills, agents, hooks and MCP servers into one thing you install. This tag adds no code: the two
+plugins come from Anthropic's official marketplace, `claude-plugins-official`
+([anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official)), which Claude Code adds
+the first time you start an interactive session.
+
+| Plugin | What it adds | Scope used here |
+|---|---|---|
+| `explanatory-output-style` | one `SessionStart` hook: a shell script that adds instructions to every new session, so Claude explains its choices in `★ Insight` notes | user: every project on this machine |
+| `commit-commands` | three commands, among them `/commit-commands:commit` | project: written to `.claude/settings.json`, for everyone on this repository |
+
+## Try it (plugins)
+
+You need Python 3.10 or later and Claude Code.
+
+```bash
+git checkout -B main plugins
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+source .venv/bin/activate
+claude
+```
+
+Then, in Claude Code:
+
+1. `/plugin`: the Discover tab lists the plugins from your marketplaces. Press Tab twice for the Marketplaces tab,
+   where `claude-plugins-official` names its source, `anthropics/claude-plugins-official`. Esc closes it.
+2. `/plugin install explanatory-output-style@claude-plugins-official`: read the details pane first (what it will
+   install, its context cost, the warning that plugins can run code on your computer), then choose
+   "Install for you (user scope)".
+3. `/plugin install commit-commands@claude-plugins-official` and "Install for all collaborators on this repository
+   (project scope)".
+4. `/clear`, so a new session starts and the plugin's `SessionStart` hook runs. Then:
+   `Make an unknown SKU raise ValueError with a short message, and add a test.` Claude's reply carries `★ Insight`
+   notes you never asked for.
+5. `/commit-commands:commit`: Claude writes the commit message and commits.
+6. `/plugin`, then Tab: the Installed tab lists both plugins by scope. Esc. Then
+   `/plugin uninstall explanatory-output-style@claude-plugins-official` removes the first one.
+
+To clean up, in your shell: `claude plugin uninstall commit-commands@claude-plugins-official --scope project`, then
+`git checkout -B main plugins` to drop the commit.
+
+Before you install any plugin, read its folder in the marketplace's repository: `hooks/hooks.json` (the command each
+hook runs), `.mcp.json` (each server's command) and `bin/`. A plugin's hooks and MCP servers run as you, outside
+Claude Code's sandbox; your permission rules cover only the tool calls Claude makes.
