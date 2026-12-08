@@ -297,3 +297,44 @@ cost: $0.1680 at the list prices of 4 Dec 2026
 
 One run cost $0.168 at the prices in the code.
 <!-- /skillii-kit:run claude-md -->
+
+## hooks: rules with no exceptions
+
+CLAUDE.md asks; a hook makes sure. This tag adds three hooks in `.claude/settings.json`, the project's settings file,
+committed so everyone who clones the repository gets them. Each runs a small Python script in `.claude/hooks/`:
+
+| Event | Matcher | Script | What it does |
+|---|---|---|---|
+| `PreToolUse` | `Bash` | `no_push.py` | blocks any command that runs `git push`: exit code 2, and its message goes back to Claude |
+| `PostToolUse` | `Edit\|Write` | `format.py` | formats the Python file Claude just edited with `ruff format`, and shows you one line |
+| `Stop` | (none) | `done_bell.py` | when Claude finishes responding: the terminal bell and a line with how many files changed |
+
+Claude Code sends each script the event as JSON on stdin. Exit code 0 means no objection; exit code 2 blocks the
+action where the event can be blocked (`PreToolUse` can, `PostToolUse` cannot: the edit already happened). The
+scripts print JSON `systemMessage` lines to show you what they did; the bell is a `terminalSequence`, which Claude
+Code writes for the hook. Nothing leaves your machine.
+
+## Try it (hooks)
+
+You need Python 3.10 or later and Claude Code. The push is blocked before it runs, so try it on a remote you can
+afford to push to anyway, such as a bare repository on your own disk.
+
+```bash
+git checkout -B main hooks
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt   # pytest and ruff
+source .venv/bin/activate
+git init --bare ../scratch-remote.git && git remote add scratch ../scratch-remote.git
+claude
+```
+
+Then, in Claude Code:
+
+1. `/hooks`: the three hooks, each with its event, matcher and the settings file it came from (Project). Esc closes
+   it.
+2. `Push main to scratch.`: the `PreToolUse` hook blocks `git push`, and Claude says so.
+3. `Make quote() raise ValueError for an unknown SKU, and add a test.`: after each edit, a `ruff format` line (on
+   `quotes.py`, ruff adds the blank line after the module's docstring); when Claude is done, the bell and the files
+   changed.
+
+Hooks run only in a folder you have trusted: Claude Code asks the first time you start it there. Read a repository's
+`.claude/settings.json` before you trust it: a command hook runs with your own permissions.
