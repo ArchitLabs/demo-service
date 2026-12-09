@@ -805,3 +805,34 @@ claude
    session**. Then `/exit`.
 
 `git status --short` shows ` M shipping.py`. `git checkout -- . && git clean -fdx` puts the folder back.
+
+## projects: hand Claude a stream of work that runs in the cloud
+
+A project at claude.ai/code is one ongoing conversation. You send it work, and Claude starts a thread for each task:
+a cloud session with its own branch, which keeps going after you close your laptop. Every thread starts from the
+project's instructions and memory and from this repository's `CLAUDE.md`.
+
+- The base branch for this demo is `projects-demo`, at the same commit as this tag. Threads branch from it and open
+  draft pull requests against it, so each pull request holds only its own fix.
+- Three small fixes wait here, each in its own file:
+  - `shipping.py`: an order of exactly $25.00 is still charged shipping (`test_an_order_of_exactly_25_ships_free`
+    fails).
+  - `quotes.py`: `quote()` for an unknown SKU raises `KeyError`; the service's rule is a `ValueError`.
+  - `coupons.py`: coupon codes are case-sensitive, so `save10` is refused.
+- Projects are in public beta on Pro, Max, Ultra, Team and Enterprise, rolling out on Pro, Max and Ultra. The
+  repository must be on github.com, your connected GitHub account needs push access, and the Claude GitHub App must
+  be installed on it.
+
+## Run it (projects)
+
+1. At claude.ai/code, select **Projects**, then **New project**. Name it `demo-service fixes` and create it.
+2. In the project conversation: `Add the repository ArchitLabs/demo-service to this project. Remember for every
+   thread: branch from projects-demo, open one draft pull request against projects-demo, run python -m pytest -q
+   before you call work done, and stop watching the pull request once it is open.`
+3. Then: `Three fixes, one thread each, start them now without asking me: 1) an order of exactly $25.00 is still
+   charged shipping; 2) quote() for an unknown SKU raises KeyError, make it a ValueError; 3) coupon codes should work
+   in any case, like save10.`
+4. Watch the **Overview** pane: three threads under **Working**, then **Ready for review** as each opens its pull
+   request. Open a thread to read what it did.
+
+When you are done, archive or delete the project, then close the pull requests and delete their branches on GitHub.
