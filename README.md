@@ -772,3 +772,71 @@ claude -p "In one sentence, what does coupons.py do?"
    `1`.
 
 `git checkout -- . && git clean -fdx` puts the folder back.
+
+## claude-ship: review rules and approvals for your team
+
+Claude Ship is a set of agents for a team's GitHub pull requests, on Team and Enterprise plans: Code Review finds
+problems and comments inline, PR Steward pushes fixes for review feedback and failing checks, and Claude Approvals is a
+check that reports who still has to approve, from a policy file you write. Your settings and GitHub branch rules still
+decide what merges. An Owner turns the agents on in the Claude organization's settings, one at a time.
+
+What you can do on any plan, in your own clone:
+
+- `team.patch` is a teammate's change: `quote()` refuses an order of more than 100 items. With it applied all 16
+  tests pass, yet an order of exactly 100 items is refused, and the change adds no test, which CLAUDE.md asks for.
+- `/code-review` in Claude Code reviews it in your session and follows CLAUDE.md. It follows a root `REVIEW.md`
+  from Claude Code v2.1.333 on.
+- `REVIEW.md` at the repository root holds instructions for reviews alone. Code Review reads it from the base or
+  default branch, never from the pull request's own changes, so merge it first. For example:
+
+  ```markdown
+  # Review instructions
+
+  ## What Important means here
+  A wrong price, a wrong total or a refused order that should be accepted.
+  Style and naming are Nit at most.
+
+  ## Cap the nits
+  Report at most three Nits per review.
+
+  ## Do not report
+  - prices.py, soak.py and the demo scripts
+
+  ## Always check
+  - A new limit has a test at its exact boundary
+  ```
+
+- `.claude/approvals.yml` is a Claude Approvals policy. The `/claude-approvals` skill in Claude Code writes and
+  explains one. Start in observe mode: the check then shows what the policy would decide and blocks nothing. For
+  example:
+
+  ```yaml
+  version: 1
+  mode: observe
+  rules:
+    - purpose: "Any change takes one person, and Claude doesn't approve."
+      paths: ["**"]
+      verdict: { claude: comments, seats: 1 }
+      advisory: [claude/code_review]
+    - purpose: "A change to prices, quotes or shipping takes two people."
+      paths: ["pricing.py", "quotes.py", "shipping.py"]
+      verdict: { claude: comments, seats: 2 }
+      advisory: [claude/code_review]
+  ```
+
+## Run it (claude-ship)
+
+```bash
+git switch -c order-limit && git apply team.patch && claude
+```
+
+1. `! git diff` and `! python -m pytest -q`: 16 passed.
+2. `/code-review`: the review runs in the background, then its findings arrive: an order of exactly 100 items is
+   refused, and there is no test for the limit.
+3. `Write a REVIEW.md for this repository…` (the rules above), then `! cat REVIEW.md`.
+4. `/claude-approvals write .claude/approvals.yml for this repository in observe mode…`, then
+   `! cat .claude/approvals.yml`.
+5. `/claude-approvals explain this policy: …` for a pull request that changes only quotes.py.
+6. `/exit`. `git status --short` shows `quotes.py` changed and the two new files.
+
+`git checkout -- . && git clean -fdx && git switch main && git branch -D order-limit` puts the folder back.
