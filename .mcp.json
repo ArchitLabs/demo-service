@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "ci-alerts": {"command": "python3", "args": ["ci_channel.py"]}
+  }
+}

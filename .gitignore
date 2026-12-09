@@ -5,3 +5,5 @@ __pycache__/
 .claude/settings.local.json
 .env
 .claude/worktrees/
+ci_status.txt
+ci.pid

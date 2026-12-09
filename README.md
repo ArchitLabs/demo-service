@@ -772,3 +772,42 @@ claude -p "In one sentence, what does coupons.py do?"
    `1`.
 
 `git checkout -- . && git clean -fdx` puts the folder back.
+
+## channels: push CI alerts into your session
+
+A channel is an MCP server that pushes events into a Claude Code session that is already open, so Claude can react
+to something that happened outside the terminal. Channels are a research preview.
+
+- `ci_channel.py` is a one-way channel, in Python's standard library only. It declares the `claude/channel`
+  capability, listens on `127.0.0.1:8788`, and turns each POST into a `notifications/claude/channel` event. It refuses
+  a request whose `Host` isn't local or that carries an `Origin` header. `.mcp.json` registers it as `ci-alerts`.
+- `ci.py` is a stand-in CI that deploys nothing: `python ci.py start` waits for the channel, runs
+  `python -m pytest -q`, and POSTs the result. It runs again each time a tracked `.py` file changes, at most three
+  times, and logs to `ci_status.txt`.
+- `test_shipping.py` has a new test, `test_an_order_of_exactly_25_ships_free`. It fails: `shipping.py` says orders of
+  $25.00 or more ship free, but its check is `total > FREE_SHIPPING_FROM`.
+- Being in `.mcp.json` isn't enough: a session takes events only from servers named when it starts. During the
+  preview, `--channels` takes only approved plugins, so a channel you build yourself runs with
+  `--dangerously-load-development-channels`, which skips that allowlist only, after a confirmation.
+- Events arrive only while the session is open. On a claude.ai Team or Enterprise plan, an Owner must turn channels
+  on first.
+
+## Run it (channels)
+
+You need Python 3.9 or later, Claude Code signed in with a claude.ai account, and the project's `.mcp.json` approved
+when Claude Code asks.
+
+```bash
+python ci.py start
+claude --dangerously-load-development-channels server:ci-alerts
+```
+
+1. Choose `I am using this for local development`. The notice under the banner says messages from
+   `server:ci-alerts` inject directly in this session.
+2. Type nothing. About 20 seconds later the CI's result arrives as `← ci-alerts: CI run 1 on main FAILED: …`, and
+   Claude reads the failing test and says what broke.
+3. `fix it, then run the tests`. The edit makes the CI run again, and its result arrives: `PASSED`.
+4. `/exit`, then `python ci.py status`.
+
+`claude --channels server:ci-alerts` starts too, but the channel doesn't register: the notice says why.
+`python ci.py stop` stops a CI watch that's still running. `git checkout -- . && git clean -fdx` puts the folder back.
