@@ -1,0 +1,41 @@
+# Claude Code in GitLab CI/CD: a job that answers the @claude request in a merge request's description.
+#
+# It follows the quick setup on code.claude.com/docs/en/gitlab-ci-cd, with three changes:
+# - it signs in with CLAUDE_CODE_OAUTH_TOKEN, a Claude subscription token made by `claude setup-token`
+#   (code.claude.com/docs/en/authentication), saved as a masked CI/CD variable; no ANTHROPIC_API_KEY;
+# - it runs only in a merge request pipeline whose description mentions @claude;
+# - it pushes Claude's change back to the merge request's branch with the job token
+#   (Settings > CI/CD > Job token permissions > Allow Git push requests to the repository).
+stages:
+  - ai
+
+claude:
+  stage: ai
+  image: node:24-alpine3.21
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_DESCRIPTION =~ /@claude/ && $CI_MERGE_REQUEST_SOURCE_PROJECT_PATH == $CI_PROJECT_PATH
+  variables:
+    GIT_STRATEGY: fetch
+    PUSH_USER: gitlab-ci-token        # the job token's user name for a git push
+  timeout: 30m
+  before_script:
+    - apk add --no-cache git curl bash python3 py3-pytest
+    - ln -sf python3 /usr/bin/python
+    - curl -fsSL https://claude.ai/install.sh | bash -s 2.1.332
+    - export PATH="$HOME/.local/bin:$PATH"
+  script:
+    - >
+      claude
+      -p "$CI_MERGE_REQUEST_DESCRIPTION"
+      --permission-mode acceptEdits
+      --allowedTools "Bash Read Edit Write"
+      --max-turns 15
+    - git status --short
+    - |
+      if [ -n "$(git status --porcelain)" ]; then
+        git config user.name "Claude (GitLab CI)"
+        git config user.email "claude-ci"
+        git add -A
+        git commit -q -m "Claude: $CI_MERGE_REQUEST_TITLE"
+        git push -q "https://$PUSH_USER:$CI_JOB_TOKEN@$CI_SERVER_HOST/$CI_PROJECT_PATH.git" "HEAD:$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME"
+      fi
