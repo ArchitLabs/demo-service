@@ -5,3 +5,4 @@ __pycache__/
 .claude/settings.local.json
 .env
 .claude/worktrees/
+orders_today.csv

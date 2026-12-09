@@ -772,3 +772,36 @@ claude -p "In one sentence, what does coupons.py do?"
    `1`.
 
 `git checkout -- . && git clean -fdx` puts the folder back.
+
+## remote-control: steer this session from a browser or your phone
+
+Remote Control connects claude.ai/code, or the Code tab of the Claude app, to a Claude Code session running on your
+own machine. The browser or the phone is only a window into that session: Claude keeps running in your terminal, so
+it reads your local files and runs your tests on your machine.
+
+- `export_orders.py` writes `orders_today.csv`, a stand-in for an export from the shop's database. `.gitignore` lists
+  it, so it stays on this machine and is never on GitHub: only a session on this machine can read it.
+- `test_shipping.py` has one more test, `test_an_order_of_exactly_25_ships_free`. It fails on the code as it is.
+- Remote Control needs a claude.ai sign-in (Pro, Max, Ultra, Team or Enterprise); API keys are not supported. On
+  Team and Enterprise, an Owner turns it on first.
+
+## Run it (remote-control)
+
+```bash
+python export_orders.py
+git check-ignore -v orders_today.csv
+claude
+```
+
+1. In the session: `check orders_today.csv: which orders were charged shipping they shouldn't have been? change
+   nothing yet`. Claude reads the file on your machine and names the orders of exactly 25.00.
+2. `/remote-control demo-service`, and select **Enable Remote Control** the first time. The session prints a
+   claude.ai/code link.
+3. Open that link in a browser (signed in to the same claude.ai account), or open the Code tab of the Claude app and
+   pick `demo-service`. The conversation so far is there.
+4. From the browser or the phone: `fix it, then run the tests`. The edit and the test run happen in your terminal,
+   on your machine: `17 passed`.
+5. `/mobile` shows a QR code for the Claude app. `/remote-control` again opens the status panel: **Disconnect this
+   session**. Then `/exit`.
+
+`git status --short` shows ` M shipping.py`. `git checkout -- . && git clean -fdx` puts the folder back.
