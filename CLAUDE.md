@@ -16,3 +16,5 @@ A tiny order-pricing service in Python, the running example of a playlist.
 - prices.py, soak.py and the episode scripts (first_session.py, compare_prompts.py,
   before_after.py, review.py) run the playlist's demos, not the service: leave them alone.
 - Leave git to me: don't commit, push or open pull requests.
+- ShippingCheck/ is a native Mac app: after changing ShippingCheck/main.swift, run
+  ./build_app.sh, then open ShippingCheck.app again.

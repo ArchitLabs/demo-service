@@ -772,3 +772,39 @@ claude -p "In one sentence, what does coupons.py do?"
    `1`.
 
 `git checkout -- . && git clean -fdx` puts the folder back.
+
+## computer-use: let Claude test the ShippingCheck app on your Mac
+
+Computer use lets Claude Code open a Mac app, click and type in it, and look at the screen, for the apps you approve.
+It is for things no command, MCP server or browser tool can reach, such as a native app you are building.
+
+- `ShippingCheck/main.swift` is a small native Mac app: type an order total, press Check, and it shows the shipping
+  line. `./build_app.sh` builds `ShippingCheck.app` with the Swift compiler (Xcode's command line tools are enough),
+  and quits a running copy, so `open ShippingCheck.app` always starts the newest build. Git ignores the built app.
+- The app has a bug: its comment says orders of $25.00 or more ship free, but `shipping()` compares with `>`, so an
+  order of exactly 25.00 shows "Shipping: $4.99".
+- `computer-use` is a built-in MCP server and is off until you turn it on: `/mcp enable computer-use`, or choose it in
+  `/mcp`. The first time, macOS asks you to give your terminal app Accessibility and Screen Recording.
+- Claude Code asks before Claude uses each app, once per session. While Claude works, other apps are hidden and your
+  terminal is left out of its screenshots. Press Esc to stop it.
+
+## Run it (computer-use)
+
+You need macOS 14 or later, Xcode's command line tools (`xcode-select --install`), and Claude Code signed in with a
+Pro, Max or Ultra claude.ai plan. Computer use works in interactive sessions only, not with `claude -p`.
+
+```bash
+./build_app.sh
+open ShippingCheck.app
+claude
+```
+
+1. `/mcp enable computer-use`. If Claude Code asks "Turn on computer use?", choose Turn on.
+2. `the ShippingCheck app is open on my screen: use it to check an order of 25.00 and tell me what shipping it shows.
+   change nothing yet`. Allow ShippingCheck for this session when Claude Code asks. Claude types 25.00, presses
+   Check, and reads "Shipping: $4.99".
+3. `fix it, rebuild the app, and check 25.00 in the app again`. Claude changes `>` to `>=`, runs `./build_app.sh`,
+   opens the app again and reads "Shipping: Free".
+4. `/exit`. Turn computer use off again with `/mcp disable computer-use` if you like.
+
+`git checkout -- . && git clean -fdx` puts the folder back.
