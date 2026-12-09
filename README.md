@@ -602,7 +602,8 @@ keeps going without a terminal; you open it when you want it.
   command keeps running there.
 - In `claude agents`, every prompt you type starts a new background session. Before it edits a file, a dispatched
   session moves into a worktree of its own under `.claude/worktrees/`, so two of them can change the same files.
-  `Space` peeks at a row, `Enter` opens it, `←` on an empty prompt goes back to the list, `Esc` leaves.
+  `Enter` opens a row, `←` on an empty prompt goes back to the list, `Esc` leaves. In Claude Code 2.1.332, `Space`
+  on a row starts a reply to that session; it does not peek.
 - Your sessions can message each other: ask Claude to ask another session something, and the answer comes back as a
   message. `/list-agents` shows which sessions it can reach.
 - `.claude/settings.json` allows edits, the tests, `python soak.py` and the two messaging tools, so a session nobody
@@ -618,7 +619,7 @@ claude
    (`Esc` closes it) and `/background`.
 2. `claude agents`, then type two prompts, each followed by Enter: `Make quote() reject more than 100 items with
    ValueError, add one test, and run the tests.` and `Add a pen at $1.75 to the catalog, add one test, and run the
-   tests.` Watch the rows move from Working to Completed; `Space` on a row shows its result.
+   tests.` Watch the rows move from Working to Completed; `Enter` on a row opens it and shows its result.
 3. Open the soak session (`Enter` on its row), run `/list-agents`, then: `Ask the session that added the pen which
    test it added, and tell me its answer.` `←` goes back to the list, `Esc` leaves.
 4. `git worktree list` shows one worktree per dispatched session; `git status` shows your checkout unchanged.
