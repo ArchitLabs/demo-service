@@ -772,3 +772,34 @@ claude -p "In one sentence, what does coupons.py do?"
    `1`.
 
 `git checkout -- . && git clean -fdx` puts the folder back.
+
+## monorepo: nested CLAUDE.md and code intelligence
+
+`packages/` holds two small packages beside the service at the root: `invoices` (invoice totals, in whole paise) and
+`notify` (the text messages sent to customers, which use `invoices`). Each package has its own `CLAUDE.md` with its
+own rules; `invoices`'s imports `docs/rounding.md` with `@docs/rounding.md`; `.claude/rules/package-tests.md` is a
+rule that applies only to the packages' test files.
+
+- Start `claude` at the root and only the root `CLAUDE.md` loads. A package's `CLAUDE.md` loads the first time Claude
+  reads, writes or edits a file in that package, and Claude Code prints a `Loaded` line with its path.
+- Start `claude` inside `packages/invoices` and both the root's and the package's files load at once.
+- `pyrightconfig.json` tells Pyright where `notify` finds `invoices`. With the `pyright-lsp` code intelligence plugin
+  and Pyright's `pyright-langserver` on your `PATH`, Claude finds definitions and callers through the language
+  server, and sees type errors right after its own edits.
+
+## Run it (monorepo)
+
+```bash
+python -m pytest -q          # the service and both packages: every test passes
+claude
+```
+
+1. `/context`: under Memory files, only the root `CLAUDE.md`.
+2. `In packages/invoices, add late_fee(total, days_late): 2% of the total for each full week late, at most 10%. Add a
+   test.` Watch for `Loaded packages/invoices/CLAUDE.md`.
+3. Optional, with Pyright installed (`npm install -g pyright`, or `pip install pyright`):
+   `/plugin install pyright-lsp@claude-plugins-official`, then `Use the language server to find where invoice_total
+   is defined and every place that calls it.`
+4. `/exit`, then `cd packages/invoices && claude` and `/context`: both `CLAUDE.md` files are listed.
+
+`git checkout -- . && git clean -fdx` puts the folder back.

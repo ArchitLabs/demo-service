@@ -1,0 +1,7 @@
+{
+  "executionEnvironments": [
+    {"root": "packages/notify", "extraPaths": ["packages/invoices"]},
+    {"root": "packages/invoices"},
+    {"root": "."}
+  ]
+}
