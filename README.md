@@ -184,3 +184,38 @@ cost: $0.1396 at the list prices of 4 Dec 2026
 
 One run cost $0.1396 at the prices in the code.
 <!-- /skillii-kit:run prompting -->
+
+## import: bring Cursor and Codex config into Claude Code
+
+This tag adds sample files of the kind a team keeps for other coding agents. They are samples written for this demo,
+not exported from a real Cursor or Codex setup:
+
+- `AGENTS.md`: project instructions, the file OpenAI Codex reads.
+- `.cursor/rules/python-style.mdc`: a Cursor rule that always applies (`alwaysApply: true`).
+- `.cursor/rules/tests.mdc`: a Cursor rule for test files only (`globs: test_*.py`).
+- `.cursor/commands/check.md`: a Cursor command that runs the tests.
+
+Claude Code reads `AGENTS.md` by itself when the project has no `CLAUDE.md`. `/import` copies the rest, once, into
+Claude Code's own places: an always-on rule is appended to `CLAUDE.md` (so is `AGENTS.md`), a rule for some files
+becomes `.claude/rules/<name>.md` with `paths:`, and a command becomes `.claude/commands/<name>.md`. It only lists what
+it can't map, such as Cursor's User Rules, which live in Cursor's settings and not on disk.
+
+## Run it (import)
+
+```bash
+ls AGENTS.md .cursor/rules .cursor/commands
+claude
+```
+
+1. `Which instruction files did you load for this project? Answer in one line.`
+2. `/import`. In the picker, `Space` ticks a row and `Enter` imports the ticked rows. Project rows start unticked.
+   Add `--dry-run` to see what it would write without writing anything, or name one source: `/import cursor`,
+   `/import codex`.
+3. `/exit`, then `git status --short -uall` and `cat .claude/rules/tests.md`.
+4. `claude` again, type `/check` to see the imported command in the menu, and ask
+   `Which project rules will you follow here, and which file is each one from? Three short bullets.`
+5. `/exit`.
+
+The import is a one-time copy: run it again and it skips what it already appended. If your team still edits
+`AGENTS.md`, put `@AGENTS.md` in `CLAUDE.md` instead of a copy. `git checkout -- . && git clean -fd` puts the folder
+back.

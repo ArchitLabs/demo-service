@@ -1,0 +1,8 @@
+---
+description: Python style for demo-service
+alwaysApply: true
+---
+
+- Put type hints on every function.
+- Keep each function to one job.
+- Name constants in UPPER_CASE at the top of the module, like BULK_MIN_ITEMS.

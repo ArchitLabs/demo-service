@@ -1,0 +1,9 @@
+---
+description: How tests are written in demo-service
+globs: test_*.py
+alwaysApply: false
+---
+
+- One behaviour per test, named after it, like test_bulk_discount_starts_at_ten_items.
+- Use a plain assert, and pytest.raises for an error.
+- No network calls and no sleeps in a test.
