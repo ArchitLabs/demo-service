@@ -16,3 +16,12 @@ A tiny order-pricing service in Python, the running example of a playlist.
 - prices.py, soak.py and the episode scripts (first_session.py, compare_prompts.py,
   before_after.py, review.py, export_orders.py) run the playlist's demos, not the service: leave them alone.
 - Leave git to me: don't commit, push or open pull requests.
+
+## Design system
+- Colors: primary #0f766e, pass #15803d, fail #b91c1c, surface #f8fafc
+- Typography: Inter for body, JetBrains Mono for code
+- Spacing: 8px scale, 6px border radius
+
+## Report pages
+- A report page shows the code and the test results only: no git history, no
+  author names, no email addresses.

@@ -805,3 +805,33 @@ claude
    session**. Then `/exit`.
 
 `git status --short` shows ` M shipping.py`. `git checkout -- . && git clean -fdx` puts the folder back.
+
+## artifacts: share a test report as a page
+
+An artifact is a live page on claude.ai that Claude Code publishes from your session. It starts private to you: only
+your claude.ai account can open its link until you share it from the page's header. When Claude publishes again, the
+page updates in place at the same link.
+
+- `test_shipping.py`'s `test_an_order_of_exactly_25_ships_free` still fails on the code as it is: the report has
+  something to say.
+- CLAUDE.md's "Design system" gives Claude the colors, fonts and spacing for any page it builds, and "Report pages"
+  says what a report leaves out.
+- Artifacts need a session signed in to claude.ai with `/login` (Pro, Max, Ultra, Team or Enterprise). A session on
+  an API key cannot publish.
+
+## Run it (artifacts)
+
+```bash
+python -m pytest -q
+claude
+```
+
+1. In the session: `make an artifact: a test report for demo-service, each test passed or failed, the failing one
+   explained. change no code`. Claude runs the tests, writes the page and publishes it, and prints its
+   claude.ai/code/artifact link. Open it in a browser signed in to the same claude.ai account.
+2. `fix it, run the tests, and republish the report`. Claude edits `shipping.py`, the tests say `17 passed`, and the
+   page you have open updates at the same link.
+3. `/artifacts` lists your artifacts, this session's first. `Esc` closes it.
+4. `/exit`. `git status --short` shows ` M shipping.py`: the page lives on claude.ai, not in the repository.
+
+To delete the page: `/artifacts`, select it, press `d` and confirm. `git checkout -- .` puts the folder back.
