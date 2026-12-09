@@ -772,3 +772,37 @@ claude -p "In one sentence, what does coupons.py do?"
    `1`.
 
 `git checkout -- . && git clean -fdx` puts the folder back.
+
+## gitlab-ci-cd: a Claude Code job in GitLab CI/CD
+
+`.gitlab-ci.yml` holds one job, `claude`. It runs in a merge request pipeline when the merge request's description
+mentions `@claude`: it installs Claude Code on GitLab's runner, runs `claude -p` with the description as the prompt,
+and pushes Claude's change back to the merge request's branch.
+
+- **Sign-in.** The job reads `CLAUDE_CODE_OAUTH_TOKEN`, a masked CI/CD variable (Settings > CI/CD > Variables). The
+  token comes from `claude setup-token`: one year long, on a Pro, Max, Ultra, Team or Enterprise plan. To bill the
+  Claude API instead, set `ANTHROPIC_API_KEY` as the variable; on Amazon Bedrock or Google Cloud, see the docs.
+- **The push.** Settings > CI/CD > Job token permissions > **Allow Git push requests to the repository**. A push made
+  with the job token starts no new pipeline.
+- **The rules.** Only a merge request pipeline, only from a branch of this project, only when the description says
+  `@claude`. A comment does not start a pipeline by itself: for that, GitLab needs a webhook listener that calls the
+  pipeline trigger API (see the docs).
+- `test_quotes.py` has one more test, `test_more_than_100_items_is_refused`. It fails on the code as it is.
+
+## Run it (gitlab-ci-cd)
+
+1. Push this project to GitLab, with this commit's parent as `main` and this commit on a branch `cap-quantity`.
+2. Add the variable and turn on the job token's push, as above.
+3. Open a merge request from `cap-quantity` to `main` whose description reads:
+   `` `@claude` make the new test in test_quotes.py pass, as CLAUDE.md says, and run the tests. ``
+4. The pipeline's `claude` job runs. Its log ends with Claude's answer and the push; the merge request gains a commit
+   that changes `quotes.py`, and `python -m pytest -q` passes (17 tests).
+
+Run the same command on your own machine, in this folder:
+
+```bash
+claude -p "Make the new test in test_quotes.py pass, as CLAUDE.md says, and run the tests." \
+  --permission-mode acceptEdits --allowedTools "Bash Read Edit Write" --max-turns 15
+```
+
+`git checkout -- . && git clean -fdx` puts the folder back.
