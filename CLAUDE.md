@@ -11,7 +11,8 @@ A tiny order-pricing service in Python, the running example of a playlist.
 - Change only the files the request needs, and add one test for it to the
   test file of the module you change: test_catalog.py for catalog.py,
   test_quotes.py for quotes.py, test_shipping.py for shipping.py,
-  test_coupons.py for coupons.py, test_orders.py for anything else.
+  test_coupons.py for coupons.py, test_refunds.py for refunds.py,
+  test_orders.py for anything else.
 - Never change the expected values in an existing test.
 - prices.py, soak.py and the episode scripts (first_session.py, compare_prompts.py,
   before_after.py, review.py, deploy.py) run the playlist's demos, not the service: leave them alone.

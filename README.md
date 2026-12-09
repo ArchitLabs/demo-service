@@ -805,3 +805,32 @@ claude
 
 `python deploy.py stop` stops a deploy that's still running. `git checkout -- . && git clean -fdx` puts the folder
 back.
+
+## fast-advisor: fast mode and the advisor
+
+Fast mode and the advisor are two ways to pay a little more for a session. Fast mode (`/fast`) runs the same model
+faster at a higher price per token. The advisor (`/advisor`) lets Claude ask a stronger model for guidance at the
+moments that decide a task.
+
+- `refunds.py` has one bug: it refunds the list price, so a customer who returns part of a bulk order gets back more
+  than they paid. Two of the four tests in `test_refunds.py` fail.
+- `/fast` opens fast mode's switch and shows its price. On a Claude subscription, fast mode is paid from usage
+  credits, not from the plan's included usage. Press `Esc` to leave it off.
+- `/advisor opus` makes Opus the advisor. On a Claude subscription, advisor calls count toward the plan's usage
+  limits, like the rest of the session. `/advisor off` turns it off again.
+
+## Run it (fast-advisor)
+
+```bash
+python -m pytest -q
+claude --model sonnet
+```
+
+1. `/fast`, read the switch and its price, then `Esc`.
+2. `/advisor opus`
+3. `test_refunds.py fails. Before you change anything, consult the advisor on where the fix belongs. Then fix the
+   code, not the tests, and run python -m pytest -q.`
+4. `/usage` shows the session's tokens by model, the advisor's included. Then `/advisor off` and `/exit`.
+5. `python -m pytest -q` passes.
+
+`git checkout -- . && git clean -fdx` puts the folder back.
