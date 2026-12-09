@@ -772,3 +772,37 @@ claude -p "In one sentence, what does coupons.py do?"
    `1`.
 
 `git checkout -- . && git clean -fdx` puts the folder back.
+
+## chrome: test and debug the web page with Claude in Chrome
+
+Claude in Chrome connects Claude Code to your Chrome browser, so Claude can open a page, click and fill forms, take
+screenshots, and read the console and network requests, then go back to the code.
+
+- `web.py` serves a small quote page over the service, in Python's standard library only, on
+  `http://127.0.0.1:8765`: `python web.py start` runs it in the background (its log is `web.log`) and
+  `python web.py stop` stops it. `POST /api/quote` answers with `subtotal`, `discount`, `shipping` and `total`.
+- `web/index.html` is the form (product, quantity, coupon) and `web/app.js` shows the quote.
+- The page has a bug: `app.js` reads `q.shippingCost`, but the API sends `shipping`, so getting a quote throws a
+  `TypeError` in the console and the total never appears. `test_web.py` passes: the API is right.
+- `claude --chrome` starts a session with the browser tools on, and `/chrome` shows the connection and its settings.
+  Claude Code asks before Claude acts on a site, and you can allow every action on that site for the session.
+- Chrome shares your browser's login state. A page Claude reads can carry instructions meant for Claude (prompt
+  injection): use a browser profile without sensitive accounts, and stick to sites you trust.
+
+## Run it (chrome)
+
+You need Python 3.9 or later, Google Chrome with the Claude in Chrome extension (1.0.36 or later), and Claude Code
+signed in with a claude.ai account.
+
+```bash
+python web.py start
+claude --chrome
+```
+
+1. `/chrome`: Status `enabled`, Extension `installed`. Press Esc.
+2. `open http://127.0.0.1:8765, get a quote for 8 notebooks with coupon SAVE10, and check the console for errors`.
+   Allow the site when Claude Code asks. Claude reads the `TypeError` and points at `q.shippingCost`.
+3. `fix it, then check the page again`. The quote shows Subtotal $32.00, Coupon -$3.20, Shipping Free, Total $28.80.
+4. `/exit`, then `python web.py stop`.
+
+`git checkout -- . && git clean -fdx` puts the folder back.

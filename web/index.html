@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo shop: get a quote</title>
+<link rel="icon" href="data:,">
+<style>
+  body { font: 20px/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; margin: 0; background: #f6f6f4; color: #1d1d1b; }
+  main { max-width: 520px; margin: 32px auto; padding: 0 24px; }
+  h1 { font-size: 30px; margin: 0 0 20px; }
+  label { display: block; margin: 14px 0 4px; font-weight: 600; }
+  select, input, button { font: inherit; padding: 8px 10px; width: 100%; box-sizing: border-box; }
+  button { margin-top: 22px; background: #1d1d1b; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+  table { margin-top: 26px; width: 100%; border-collapse: collapse; }
+  td { padding: 6px 0; border-bottom: 1px solid #ddd; }
+  td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.total td { font-weight: 700; font-size: 24px; border-bottom: 0; }
+  #error { color: #b3261e; margin-top: 14px; min-height: 1.5em; }
+</style>
+</head>
+<body data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false">
+<main>
+  <h1>Get a quote</h1>
+  <form id="quote" autocomplete="off">
+    <label for="sku">Product</label>
+    <select id="sku" name="sku">
+      <option value="mug">Mug ($2.50)</option>
+      <option value="notebook">Notebook ($4.00)</option>
+      <option value="sticker-pack">Sticker pack ($1.25)</option>
+    </select>
+    <label for="quantity">Quantity</label>
+    <input id="quantity" name="quantity" type="number" min="1" value="1" data-lpignore="true" data-1p-ignore>
+    <label for="coupon">Coupon code</label>
+    <input id="coupon" name="coupon" type="text" spellcheck="false" data-lpignore="true" data-1p-ignore
+           data-gramm="false">
+    <button type="submit">Get quote</button>
+  </form>
+  <div id="error"></div>
+  <table>
+    <tr><td>Subtotal</td><td id="subtotal">—</td></tr>
+    <tr><td>Coupon</td><td id="discount">—</td></tr>
+    <tr><td>Shipping</td><td id="shipping">—</td></tr>
+    <tr class="total"><td>Total</td><td id="total">—</td></tr>
+  </table>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
