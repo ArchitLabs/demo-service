@@ -772,3 +772,34 @@ claude -p "In one sentence, what does coupons.py do?"
    `1`.
 
 `git checkout -- . && git clean -fdx` puts the folder back.
+
+## output-styles: change how Claude Code answers
+
+An output style is a set of instructions Claude Code sends with every request, so it changes how Claude answers for the
+whole session without you asking in each prompt. Claude Code has four built-in styles besides its default (Proactive,
+Concise, Explanatory and Learning), and you can write your own.
+
+- `.claude/output-styles/review-notes.md` is a custom style for this project: its front matter names it `Review notes`
+  and describes it, and `keep-coding-instructions: true` keeps Claude Code's coding instructions. Its body asks for a
+  verdict, findings that start with a file and line, and one step to take.
+- `/output-style` lists the styles and marks the current one; `/output-style <style>` switches to one. Your choice is
+  saved in `.claude/settings.local.json` (the `outputStyle` field), so it stays for this project.
+- Claude Code reads style files when it starts: restart it after you add or edit one.
+- `shipping.py` still has its planted bug: the comment says orders of $25.00 or more ship free, but the code charges
+  the flat rate at exactly $25.00. It makes a good question to ask in each style.
+
+## Run it (output-styles)
+
+```bash
+claude
+```
+
+1. `/output-style`, then ask: `Does an order of exactly $25.00 ship free? Answer from shipping.py, and don't change any
+   files.`
+2. `/output-style explanatory`, then `/exit`, and `cat .claude/settings.local.json`.
+3. `claude` again and ask the same question: the answer now carries `★ Insight` notes.
+4. `/output-style review notes`, then `/exit`, `claude`, and ask it once more: a verdict, findings and one step to take.
+5. `/exit`.
+
+`/output-style default` goes back to Claude Code's standard style. `git checkout -- . && git clean -fdx` puts the folder
+back (it also removes `.claude/settings.local.json`).
