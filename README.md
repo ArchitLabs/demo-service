@@ -772,3 +772,34 @@ claude -p "In one sentence, what does coupons.py do?"
    `1`.
 
 `git checkout -- . && git clean -fdx` puts the folder back.
+
+## cloud-sessions: hand a task to Claude Code in the cloud
+
+A cloud session runs Claude Code on a virtual machine that Anthropic manages, not on your computer. It clones this
+repository from GitHub at your branch, does the work there, runs the tests and pushes a branch of its own. It keeps
+running when you close your laptop, and you follow it at claude.ai/code or in the Claude app.
+
+- `test_coupons.py` has one more test, `test_a_coupon_code_in_lower_case_still_applies`. It fails on the code as it is.
+- `CLAUDE.md` says what a cloud session may do with git: commit and push to its own branch, never to main.
+- `.claude/settings.json` backs that up: a push to main is denied, and a push to a `claude/` branch is allowed, so the
+  cloud session pushes its own branch without stopping to ask.
+- Cloud sessions need a claude.ai sign-in (Pro, Max, Ultra or Team, or an Enterprise seat that includes them), not an
+  API key, and GitHub connected at claude.ai/code. The Claude GitHub App on the repository lets the session push.
+
+## Run it (cloud-sessions)
+
+```bash
+git switch cloud-demo
+python -m pytest -q
+claude --cloud "fix the failing test in test_coupons.py, run the tests, then commit and push"
+```
+
+1. `cloud-demo` is a branch on GitHub: the cloud session clones it. Before the run, pytest says `1 failed, 16 passed`.
+2. Claude Code prints the new session's link and a `claude --teleport <session id>` command. Open the link: the
+   session works at claude.ai/code, its tests pass, and it pushes a branch whose name starts with `claude/`.
+3. Back in this folder, with nothing uncommitted, run that `claude --teleport …` command. It checks out the session's
+   branch and loads the conversation into your terminal. `/teleport` inside a session opens a picker instead.
+4. `/exit`, then `python -m pytest -q` here: `17 passed`, on your machine.
+
+`/remote-env` chooses the cloud environment that `claude --cloud` uses. `git switch cloud-demo` and
+`git branch -D <the claude/ branch>` put the folder back.

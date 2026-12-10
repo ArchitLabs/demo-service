@@ -15,4 +15,5 @@ A tiny order-pricing service in Python, the running example of a playlist.
 - Never change the expected values in an existing test.
 - prices.py, soak.py and the episode scripts (first_session.py, compare_prompts.py,
   before_after.py, review.py) run the playlist's demos, not the service: leave them alone.
-- Leave git to me: don't commit, push or open pull requests.
+- On my machine, leave git to me: don't commit, push or open pull requests.
+- In a cloud session, commit and push to the session's own branch, never to main, and open no pull request.

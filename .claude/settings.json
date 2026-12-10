@@ -7,10 +7,18 @@
       "Bash(python soak.py)",
       "Edit",
       "ListAgents",
-      "SendMessage"
+      "SendMessage",
+      "Bash(git push * claude/*)",
+      "Bash(git push *:claude/*)"
     ],
     "deny": [
-      "Bash(git push *)"
+      "Bash(git push * main)",
+      "Bash(git push * main *)",
+      "Bash(git push *:main)",
+      "Bash(git push *:main *)",
+      "Bash(git push *:refs/heads/main*)",
+      "Bash(git push * --all*)",
+      "Bash(git push * --mirror*)"
     ]
   },
   "worktree": {

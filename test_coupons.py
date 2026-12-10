@@ -23,3 +23,7 @@ def test_an_unknown_code_is_refused():
 def test_a_negative_total_is_refused():
     with pytest.raises(ValueError):
         apply_coupon(-1.00, "SAVE10")
+
+
+def test_a_coupon_code_in_lower_case_still_applies():
+    assert apply_coupon(40.00, "save10") == 36.00
