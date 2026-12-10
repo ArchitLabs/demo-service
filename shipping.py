@@ -8,6 +8,6 @@ def shipping(total: float) -> float:
     """The shipping charge for an order whose total is `total` dollars."""
     if total < 0:
         raise ValueError("total must not be negative")
-    if total > FREE_SHIPPING_FROM:
+    if total >= FREE_SHIPPING_FROM:
         return 0.0
     return FLAT_RATE
